@@ -24,7 +24,6 @@ const COOLDOWN_MS = 30_000; // client-side courtesy; the form provider enforces 
 /** Remove control characters. Single-line fields lose newlines too (no header/URL injection). */
 const clean = (v: FormDataEntryValue | null, multiline = false) =>
   String(v ?? "")
-    // eslint-disable-next-line no-control-regex
     .replace(multiline ? /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, "")
     .trim();
 

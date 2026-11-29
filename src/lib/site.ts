@@ -5,6 +5,10 @@ export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:30
 
 export const siteTitle = `${profile.name}: AI/ML Engineer & Data Analyst`;
 
+// Built at runtime so the source never contains these invisible line-terminator characters.
+const LINE_SEPARATOR = new RegExp(String.fromCharCode(0x2028), "g");
+const PARAGRAPH_SEPARATOR = new RegExp(String.fromCharCode(0x2029), "g");
+
 /**
  * JSON for an inline <script> tag. Escapes <, >, & and the U+2028/2029 line separators so the
  * content can never close the script element or break parsing, whatever the data contains.
@@ -14,8 +18,8 @@ export function safeJsonForScript(data: unknown) {
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026")
-    .replace(/ /g, "\\u2028")
-    .replace(/ /g, "\\u2029");
+    .replace(LINE_SEPARATOR, "\\u2028")
+    .replace(PARAGRAPH_SEPARATOR, "\\u2029");
 }
 
 export function personJsonLd() {
