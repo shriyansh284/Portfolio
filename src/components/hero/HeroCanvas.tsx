@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useIsDesktop, usePageVisible, useReducedMotionPref } from "@/lib/hooks";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 // three.js only loads on the client, after first paint, in its own chunk.
@@ -16,6 +17,7 @@ export function HeroCanvas({ className }: { className?: string }) {
   const desktop = useIsDesktop();
   const reduced = useReducedMotionPref();
   const pageVisible = usePageVisible();
+  const theme = useTheme();
 
   useEffect(() => {
     try {
@@ -39,13 +41,14 @@ export function HeroCanvas({ className }: { className?: string }) {
   return (
     <div ref={ref} aria-hidden className={cn("pointer-events-none", className)}>
       {/* Ambient glow that's there before (or without) WebGL */}
-      <div className="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(76,141,255,0.22),rgba(155,123,255,0.08)_45%,transparent_70%)] blur-2xl" />
+      <div className="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(76,141,255,0.14),transparent_65%)] blur-2xl" />
       {webgl ? (
         <div className={cn("absolute inset-0 transition-opacity duration-[1600ms]", ready ? "opacity-100" : "opacity-0")}>
           <NeuralScene
             quality={desktop ? "high" : "low"}
             animate={!reduced}
             active={inView && pageVisible}
+            theme={theme}
             onReady={() => setReady(true)}
           />
         </div>

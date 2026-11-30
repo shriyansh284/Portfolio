@@ -15,7 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { useReducedMotionPref } from "@/lib/hooks";
-import { ChartCard, DataTable, FilterPills, INK, KpiTile, SERIES, axisProps, makeTooltip, pct } from "./chart-kit";
+import { ChartCard, DataTable, FilterPills, KpiTile, SERIES, axisPropsFor, makeTooltip, pct, useChartInk } from "./chart-kit";
 import { AGE_GROUPS, MONTHS, SUBSCRIPTIONS, customers } from "./sample-data";
 
 const GENDER_OPTS = ["All", "Female", "Male"] as const;
@@ -23,6 +23,8 @@ const SUB_OPTS = ["All", ...SUBSCRIPTIONS] as const;
 const rateTip = makeTooltip((v) => pct(v));
 
 export default function ChurnDashboard() {
+  const ink = useChartInk();
+  const axisProps = axisPropsFor(ink);
   const reduced = useReducedMotionPref();
   const [gender, setGender] = useState<(typeof GENDER_OPTS)[number]>("All");
   const [sub, setSub] = useState<(typeof SUB_OPTS)[number]>("All");
@@ -85,10 +87,10 @@ export default function ChurnDashboard() {
                     <stop offset="100%" stopColor={SERIES[0]} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke={INK.grid} />
+                <CartesianGrid vertical={false} stroke={ink.grid} />
                 <XAxis dataKey="month" {...axisProps} />
                 <YAxis {...axisProps} axisLine={false} tickFormatter={(v) => pct(v, 0)} width={48} />
-                <Tooltip content={rateTip} cursor={{ stroke: INK.secondary, strokeWidth: 1 }} />
+                <Tooltip content={rateTip} cursor={{ stroke: ink.secondary, strokeWidth: 1 }} />
                 <Area
                   type="monotone"
                   dataKey="rate"
@@ -96,7 +98,7 @@ export default function ChurnDashboard() {
                   stroke={SERIES[0]}
                   strokeWidth={2}
                   fill="url(#churn-area)"
-                  activeDot={{ r: 5, stroke: INK.surface, strokeWidth: 2, fill: SERIES[0] }}
+                  activeDot={{ r: 5, stroke: ink.surface, strokeWidth: 2, fill: SERIES[0] }}
                   dot={false}
                   isAnimationActive={!reduced}
                 />
@@ -109,15 +111,15 @@ export default function ChurnDashboard() {
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.bySub} margin={{ top: 22, right: 8, bottom: 0, left: -12 }}>
-                <CartesianGrid vertical={false} stroke={INK.grid} />
+                <CartesianGrid vertical={false} stroke={ink.grid} />
                 <XAxis dataKey="group" {...axisProps} />
                 <YAxis {...axisProps} axisLine={false} tickFormatter={(v) => pct(v, 0)} width={48} />
-                <Tooltip content={rateTip} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                <Tooltip content={rateTip} cursor={{ fill: ink.cursor }} />
                 <Bar dataKey="rate" name="Churn rate" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={!reduced}>
                   {data.bySub.map((d) => (
                     <Cell key={d.group} fill={SERIES[0]} fillOpacity={sub === "All" || sub === d.group ? 1 : 0.28} />
                   ))}
-                  <LabelList dataKey="rate" position="top" formatter={(v: unknown) => pct(Number(v), 0)} fill={INK.secondary} fontSize={11} />
+                  <LabelList dataKey="rate" position="top" formatter={(v: unknown) => pct(Number(v), 0)} fill={ink.secondary} fontSize={11} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -128,12 +130,12 @@ export default function ChurnDashboard() {
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.byAge} margin={{ top: 22, right: 8, bottom: 0, left: -12 }}>
-                <CartesianGrid vertical={false} stroke={INK.grid} />
+                <CartesianGrid vertical={false} stroke={ink.grid} />
                 <XAxis dataKey="group" {...axisProps} />
                 <YAxis {...axisProps} axisLine={false} tickFormatter={(v) => pct(v, 0)} width={48} />
-                <Tooltip content={rateTip} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                <Tooltip content={rateTip} cursor={{ fill: ink.cursor }} />
                 <Bar dataKey="rate" name="Churn rate" fill={SERIES[0]} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={!reduced}>
-                  <LabelList dataKey="rate" position="top" formatter={(v: unknown) => pct(Number(v), 0)} fill={INK.secondary} fontSize={11} />
+                  <LabelList dataKey="rate" position="top" formatter={(v: unknown) => pct(Number(v), 0)} fill={ink.secondary} fontSize={11} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -144,16 +146,16 @@ export default function ChurnDashboard() {
           <ol className="space-y-2.5">
             {data.segments.map((s, i) => (
               <li key={s.segment} className="flex items-center gap-3">
-                <span className="w-4 font-mono text-[11px] text-subtle">{i + 1}</span>
+                <span className="w-4 font-mono text-xs text-subtle">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="truncate text-fg/90">{s.segment}</span>
                     <span className="font-mono text-fg tabular-nums">{pct(s.rate, 0)}</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-tint/[0.05]">
                     <div className="h-full rounded-full" style={{ width: `${Math.min(100, s.rate * 100 * 1.6)}%`, background: SERIES[0] }} />
                   </div>
-                  <p className="mt-1 text-[10.5px] text-subtle">{s.n} customers</p>
+                  <p className="mt-1 text-xs text-subtle">{s.n} customers</p>
                 </div>
               </li>
             ))}

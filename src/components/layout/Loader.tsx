@@ -2,9 +2,10 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Avatar } from "@/components/ui/Avatar";
 import { LOADER_SESSION_KEY, markIntroDone } from "@/lib/intro";
 
-const bootLines = ["initializing tensors", "loading model weights", "warming up the pipeline", "ready"];
+const bootLines = ["Loading", "Loading", "Loading", "Ready"];
 
 /**
  * Branded intro, about 1.5s, shown once per session. It's server-rendered so content never
@@ -71,8 +72,6 @@ export function Loader() {
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink-950"
           style={{ clipPath: "inset(0 0 0% 0)" }}
         >
-          <div className="pointer-events-none absolute inset-0 bg-grid opacity-30 mask-radial" />
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(76,141,255,0.22),transparent_65%)] blur-2xl" />
 
           <motion.div
             initial={{ opacity: 0, scale: 0.92, filter: "blur(10px)" }}
@@ -80,16 +79,16 @@ export function Loader() {
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="relative text-center"
           >
-            <div className="font-serif text-[clamp(4.5rem,14vw,8rem)] italic leading-none text-gradient">SB</div>
-            <div className="mt-4 font-mono text-[11px] uppercase tracking-[0.35em] text-muted">
+            <Avatar size={104} preload />
+            <div className="mt-4 font-mono text-xs text-muted">
               Shriyansh Bansal
             </div>
           </motion.div>
 
           <div className="absolute inset-x-0 bottom-0 px-6 pb-8 sm:px-10">
-            <div className="flex items-end justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-subtle">
+            <div className="flex items-end justify-between font-mono text-xs text-subtle">
               <span>
-                <span className="text-cyan">›</span> <span ref={lineRef}>{bootLines[0]}</span>
+                <span className="text-blue">›</span> <span ref={lineRef}>{bootLines[0]}</span>
               </span>
               <span className="text-2xl tracking-normal text-fg tabular-nums">
                 <span ref={counterRef}>000</span>
@@ -98,7 +97,7 @@ export function Loader() {
             <div className="mt-4 h-px w-full bg-line">
               <div
                 ref={barRef}
-                className="h-px origin-left bg-[linear-gradient(90deg,#4C8DFF,#9B7BFF,#3DD9EB)]"
+                className="h-px origin-left bg-blue"
                 style={{ transform: "scaleX(0)" }}
               />
             </div>

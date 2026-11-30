@@ -48,10 +48,9 @@ export function Experience() {
       <div className="container-x">
         <SectionHeading
           id="experience-title"
-          index="07"
           eyebrow="Experience"
-          title="Where the work *happens.*"
-          description="Production AI for real clients, plus the leadership role that taught me to run operations at scale."
+          title="Where I've worked"
+          description="AI/ML engineering for clients at Blu Parrot Ventures, and the student leadership role before it."
         />
 
         <div ref={ref} className="relative mt-16 pl-8 sm:pl-14">
@@ -60,7 +59,7 @@ export function Experience() {
           <div
             ref={railRef}
             aria-hidden
-            className="absolute bottom-0 left-[11px] top-2 w-px origin-top bg-gradient-to-b from-cyan via-blue to-violet sm:left-[19px]"
+            className="absolute bottom-0 left-[11px] top-2 w-px origin-top bg-blue sm:left-[19px]"
           />
 
           <ol className="space-y-16">
@@ -71,7 +70,7 @@ export function Experience() {
                   data-xp-marker
                   className={cn(
                     "absolute -left-8 top-1 flex h-6 w-6 items-center justify-center rounded-full border bg-ink-950 sm:-left-14 sm:h-10 sm:w-10",
-                    job.type === "role" ? "border-cyan/60 text-cyan shadow-[0_0_24px_-4px_rgba(61,217,235,0.6)]" : "border-line-strong text-muted",
+                    job.type === "role" ? "border-blue/60 text-blue" : "border-line-strong text-muted",
                   )}
                 >
                   {job.type === "role" ? <Briefcase size={14} /> : <Users size={14} />}
@@ -99,12 +98,12 @@ export function Experience() {
                   {job.groups.map((g, gi) => (
                     <Reveal key={g.title} delay={gi * 0.08} className="h-full">
                       <div className="h-full rounded-3xl border border-line bg-ink-900/50 p-5 sm:p-6">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan">{g.title}</p>
+                        <p className="font-mono text-xs text-blue">{g.title}</p>
                         <ul className={cn("mt-4 space-y-4", job.groups.length === 1 && "sm:grid sm:grid-cols-3 sm:gap-4 sm:space-y-0")}>
                           {g.items.map((it) => (
                             <li key={it.text} className="text-sm leading-relaxed text-fg/85">
                               {it.metric ? (
-                                <span className="mb-1.5 inline-flex rounded-md border border-line-strong bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-fg">
+                                <span className="mb-1.5 inline-flex rounded-md border border-line-strong bg-tint/[0.04] px-2 py-0.5 font-mono text-xs text-fg">
                                   {it.metric}
                                 </span>
                               ) : null}
@@ -113,7 +112,7 @@ export function Experience() {
                                 <Link
                                   href={`/projects/${it.project}`}
                                   scroll={false}
-                                  className="group mt-1.5 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-cyan"
+                                  className="group mt-1.5 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-blue"
                                 >
                                   Case study
                                   <ArrowUpRight size={12} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
@@ -130,7 +129,7 @@ export function Experience() {
                 <Reveal delay={0.1}>
                   <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
                     {job.stack.map((s) => (
-                      <li key={s} className="rounded-md border border-line px-2 py-0.5 font-mono text-[11px] text-subtle">
+                      <li key={s} className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-subtle">
                         {s}
                       </li>
                     ))}

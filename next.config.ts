@@ -66,7 +66,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
-        // The résumé PDFs contain a phone number: keep them out of search-engine indexes.
+        // The resume PDFs contain a phone number: keep them out of search-engine indexes.
         source: "/resume/:file*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=3600" },

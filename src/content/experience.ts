@@ -82,7 +82,7 @@ export const experience: Experience[] = [
         ],
       },
     ],
-    stack: ["Python", "SQL", "LLMs", "Conversational AI", "Speech-to-text", "NLP", "XGBoost", "CNN", "Power BI"],
+    stack: ["Python", "SQL", "LLMs", "Conversational AI", "Speech-to-text", "Sarvam AI", "OpenAI Whisper", "ElevenLabs", "MCP servers", "NLP", "XGBoost", "CNN", "Power BI"],
   },
   {
     id: "placement-cell",

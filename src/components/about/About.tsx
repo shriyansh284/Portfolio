@@ -13,10 +13,6 @@ export function About() {
       <div aria-hidden className="absolute inset-x-0 top-0 hairline" />
       <div className="container-x">
         <div className="max-w-5xl">
-          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
-            <span className="text-cyan">01</span> <span className="mx-2 inline-block h-px w-8 bg-line-strong align-middle" />{" "}
-            Manifesto
-          </p>
           <Manifesto text={profile.manifesto} accentFrom={5} />
         </div>
 
@@ -24,9 +20,8 @@ export function About() {
           <div className="lg:col-span-7">
             <SectionHeading
               id="about-title"
-              index="02"
               eyebrow="About"
-              title="An engineer who thinks like an *analyst.*"
+              title="An engineer who thinks like an analyst"
             />
             <div className="mt-8 space-y-5 text-base leading-[1.75] text-muted sm:text-[17px]">
               {aboutStory.map((p, i) => (
@@ -38,12 +33,12 @@ export function About() {
 
             <Reveal delay={0.1}>
               <div className="mt-10">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">What I&apos;m focused on</p>
+                <p className="font-mono text-xs text-subtle">What I&apos;m focused on</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {focusAreas.map((f) => (
                     <li
                       key={f}
-                      className="rounded-full border border-line-strong bg-white/[0.025] px-3.5 py-1.5 text-sm text-fg/85"
+                      className="rounded-full border border-line-strong bg-tint/[0.025] px-3.5 py-1.5 text-sm text-fg/85"
                     >
                       {f}
                     </li>
@@ -64,7 +59,7 @@ export function About() {
 
         <div className="mt-24 lg:mt-32">
           <Reveal>
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">How I work</h3>
+            <h3 className="font-mono text-xs text-muted">How I work</h3>
           </Reveal>
           <ol className="mt-6 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {principles.map((p, i) => {
@@ -73,7 +68,7 @@ export function About() {
                 <Reveal as="li" key={p.title} delay={i * 0.08} className="group relative bg-ink-950 p-6 sm:p-7">
                   <div className="absolute inset-0 bg-[radial-gradient(400px_circle_at_0%_0%,rgba(76,141,255,0.08),transparent_60%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   <div className="relative flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-white/[0.03] text-cyan">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-tint/[0.03] text-blue">
                       <Icon size={18} aria-hidden />
                     </span>
                     <span className="font-mono text-xs text-subtle">0{i + 1}</span>

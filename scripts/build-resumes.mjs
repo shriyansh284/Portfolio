@@ -1,8 +1,8 @@
 /**
- * Regenerates the two résumé PDFs in public/resume/ from the text below, using headless
+ * Regenerates the two resume PDFs in public/resume/ from the text below, using headless
  * Chrome or Edge. Run:  node scripts/build-resumes.mjs
  *
- * If you have your original résumé PDFs, just drop them into public/resume/ with the same
+ * If you have your original resume PDFs, just drop them into public/resume/ with the same
  * file names instead. They'll be served as-is.
  */
 import { execFileSync } from "node:child_process";

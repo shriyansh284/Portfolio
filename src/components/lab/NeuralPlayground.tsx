@@ -3,12 +3,16 @@
 import { Minus, Pause, Play, Plus, RotateCcw, StepForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotionPref } from "@/lib/hooks";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { DOMAIN, MLP, makeDataset, type Dataset, type DatasetId } from "./mlp";
 
-const POS = [61, 217, 235]; // cyan  → class +1
-const NEG = [181, 123, 255]; // violet → class −1
-const BG = [10, 13, 22];
+/** Canvas colours per theme (a canvas can't read CSS variables). pos/neg match the legend's
+ *  `bg-blue` and `--pg-neg`. */
+const PALETTES = {
+  dark: { pos: [76, 141, 255], neg: [170, 178, 196], bg: [10, 13, 22], axis: "rgba(232,236,244,0.08)", ring: "rgba(255,255,255,0.65)" },
+  light: { pos: [47, 111, 235], neg: [125, 135, 155], bg: [255, 255, 255], axis: "rgba(14,20,36,0.1)", ring: "rgba(255,255,255,0.9)" },
+} as const;
 const GRID = 56;
 const N_POINTS = 300;
 const TRAIN_FRAC = 0.8;
@@ -49,7 +53,7 @@ function Segmented<T extends string | number>({
 }) {
   return (
     <div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">{label}</p>
+      <p className="font-mono text-xs text-subtle">{label}</p>
       <div role="radiogroup" aria-label={label} className="mt-2 flex flex-wrap gap-1 rounded-xl border border-line bg-ink-950/60 p-1">
         {options.map((o) => (
           <button
@@ -60,7 +64,7 @@ function Segmented<T extends string | number>({
             onClick={() => onChange(o)}
             className={cn(
               "flex-1 rounded-lg px-2.5 py-1.5 font-mono text-[11.5px] transition-colors",
-              o === value ? "bg-white/10 text-fg" : "text-muted hover:text-fg",
+              o === value ? "bg-tint/10 text-fg" : "text-muted hover:text-fg",
             )}
           >
             {format ? format(o) : String(o)}
@@ -74,14 +78,14 @@ function Segmented<T extends string | number>({
 function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">{label}</p>
+      <p className="font-mono text-xs text-subtle">{label}</p>
       <div className="mt-2 flex items-center justify-between rounded-xl border border-line bg-ink-950/60 p-1">
         <button
           type="button"
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
           aria-label={`Decrease ${label}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-fg disabled:opacity-30"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-tint/5 hover:text-fg disabled:opacity-30"
         >
           <Minus size={14} />
         </button>
@@ -93,7 +97,7 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
           aria-label={`Increase ${label}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-fg disabled:opacity-30"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-tint/5 hover:text-fg disabled:opacity-30"
         >
           <Plus size={14} />
         </button>
@@ -125,9 +129,9 @@ function NetworkViz({ sizes, weights }: { sizes: number[]; weights: Float64Array
                 y1={nodeY(l, i)}
                 x2={colX(l + 1)}
                 y2={nodeY(l + 1, j)}
-                stroke={v >= 0 ? "#3DD9EB" : "#B57BFF"}
                 strokeOpacity={0.15 + a * 0.65}
                 strokeWidth={0.4 + Math.min(3.2, Math.abs(v) * 1.4)}
+                style={{ stroke: v >= 0 ? "#4C8DFF" : "var(--pg-neg)" }}
               />
             );
           }),
@@ -135,13 +139,13 @@ function NetworkViz({ sizes, weights }: { sizes: number[]; weights: Float64Array
       )}
       {sizes.map((n, l) =>
         Array.from({ length: n }, (_, i) => (
-          <circle key={`n-${l}-${i}`} cx={colX(l)} cy={nodeY(l, i)} r={l === 0 || l === sizes.length - 1 ? 6 : 5} fill="#0b0f19" stroke="#E8ECF4" strokeOpacity="0.55" />
+          <circle key={`n-${l}-${i}`} cx={colX(l)} cy={nodeY(l, i)} r={l === 0 || l === sizes.length - 1 ? 6 : 5} strokeOpacity="0.55" style={{ fill: "var(--color-ink-900)", stroke: "var(--color-fg)" }} />
         )),
       )}
-      <text x={colX(0)} y={H - 2} textAnchor="middle" fontSize="9" fill="#5D667C" style={{ fontFamily: "var(--font-geist-mono)" }}>
+      <text x={colX(0)} y={H - 2} textAnchor="middle" fontSize="9" style={{ fill: "var(--color-subtle)", fontFamily: "var(--font-code)" }}>
         x, y
       </text>
-      <text x={colX(sizes.length - 1)} y={H - 2} textAnchor="middle" fontSize="9" fill="#5D667C" style={{ fontFamily: "var(--font-geist-mono)" }}>
+      <text x={colX(sizes.length - 1)} y={H - 2} textAnchor="middle" fontSize="9" style={{ fill: "var(--color-subtle)", fontFamily: "var(--font-code)" }}>
         class
       </text>
     </svg>
@@ -154,7 +158,7 @@ function Sparkline({ values }: { values: number[] }) {
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${40 - (v / max) * 36}`).join(" ");
   return (
     <svg viewBox="0 0 100 42" preserveAspectRatio="none" className="h-12 w-full" aria-hidden>
-      <polyline points={pts} fill="none" stroke="#3DD9EB" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+      <polyline points={pts} fill="none" stroke="#4C8DFF" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -185,12 +189,15 @@ export function NeuralPlayground() {
   const inView = useRef(false);
   const autoStarted = useRef(false);
   const offscreen = useRef<HTMLCanvasElement | null>(null);
+  const theme = useTheme();
+  const palette = useRef<(typeof PALETTES)[keyof typeof PALETTES]>(PALETTES.dark);
 
   /* ---------------- rendering ---------------- */
   const draw = useCallback(() => {
     const s = sim.current;
     const canvas = canvasRef.current;
     if (!s || !canvas) return;
+    const { pos: POS, neg: NEG, bg: BG, axis, ring } = palette.current;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -224,7 +231,7 @@ export function NeuralPlayground() {
     ctx.drawImage(off, 0, 0, size, size);
 
     // axes
-    ctx.strokeStyle = "rgba(232,236,244,0.08)";
+    ctx.strokeStyle = axis;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(size / 2, 0);
@@ -249,7 +256,7 @@ export function NeuralPlayground() {
       } else {
         ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.strokeStyle = ring;
         ctx.lineWidth = r * 0.35;
         ctx.stroke();
       }
@@ -298,6 +305,12 @@ export function NeuralPlayground() {
     draw();
     publish();
   }, [datasetId, noise, layers, neurons, draw, publish]);
+
+  /* ---------------- repaint in the other theme's colours ---------------- */
+  useEffect(() => {
+    palette.current = PALETTES[theme];
+    draw();
+  }, [theme, draw]);
 
   useEffect(() => {
     if (sim.current) sim.current.lr = lr;
@@ -382,16 +395,16 @@ export function NeuralPlayground() {
             role="img"
             aria-label={`Decision boundary for the ${datasetId} dataset. Test accuracy ${(stats.acc * 100).toFixed(0)} percent after ${stats.epoch} epochs.`}
           />
-          <div className="absolute left-3 top-3 rounded-lg border border-line bg-ink-950/80 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted backdrop-blur">
+          <div className="absolute left-3 top-3 rounded-lg border border-line bg-ink-950/80 px-2.5 py-1.5 font-mono text-xs text-muted backdrop-blur">
             epoch <span className="text-fg tabular-nums">{stats.epoch.toString().padStart(4, "0")}</span>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10.5px] text-subtle">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-subtle">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#3DD9EB]" /> class +1
+            <span className="h-2 w-2 rounded-full bg-blue" /> class +1
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#B57BFF]" /> class −1
+            <span className="h-2 w-2 rounded-full bg-[var(--pg-neg)]" /> class −1
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full border border-muted" /> held-out test point
@@ -403,8 +416,8 @@ export function NeuralPlayground() {
       <div className="flex flex-col gap-5">
         <div className="rounded-2xl border border-line bg-ink-950/60 p-4">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">Live weights</p>
-            <p className="font-mono text-[10px] text-subtle">{snapshot.sizes.join(" → ")}</p>
+            <p className="font-mono text-xs text-subtle">Live weights</p>
+            <p className="font-mono text-xs text-subtle">{snapshot.sizes.join(" → ")}</p>
           </div>
           <NetworkViz sizes={snapshot.sizes} weights={snapshot.weights} />
         </div>
@@ -416,13 +429,13 @@ export function NeuralPlayground() {
             { k: "Test acc.", v: `${(stats.acc * 100).toFixed(1)}%` },
           ].map((m) => (
             <div key={m.k} className="rounded-xl border border-line bg-ink-950/60 p-3">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-subtle">{m.k}</p>
+              <p className="font-mono text-xs text-subtle">{m.k}</p>
               <p className="mt-1 font-mono text-lg text-fg tabular-nums">{m.v}</p>
             </div>
           ))}
         </div>
         <div className="-mt-2 rounded-xl border border-line bg-ink-950/60 px-3 pb-1 pt-2">
-          <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-subtle">Test loss over time</p>
+          <p className="font-mono text-xs text-subtle">Test loss over time</p>
           <Sparkline values={history} />
         </div>
 
@@ -438,14 +451,14 @@ export function NeuralPlayground() {
           <button
             type="button"
             onClick={step}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-fg hover:bg-white/5"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-fg hover:bg-tint/5"
           >
             <StepForward size={15} aria-hidden /> +5 epochs
           </button>
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-fg hover:bg-white/5"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-fg hover:bg-tint/5"
           >
             <RotateCcw size={15} aria-hidden /> Re-initialise
           </button>

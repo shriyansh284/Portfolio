@@ -1,7 +1,7 @@
 /**
  * Single source of truth for personal details.
  *
- * Everything on this page comes straight from your résumés.
+ * Everything on this page comes straight from your resumes.
  */
 
 export const profile = {
@@ -23,26 +23,19 @@ export const profile = {
 
   resumes: {
     primary: {
-      label: "AI/ML Engineer résumé",
+      label: "AI/ML Engineer resume",
       href: "/resume/Shriyansh-Bansal-AI-ML-Engineer-Resume.pdf",
     },
     secondary: {
-      label: "Data Analyst résumé",
+      label: "Data Analyst resume",
       href: "/resume/Shriyansh-Bansal-Data-Analyst-Resume.pdf",
     },
   },
 
-  roles: [
-    "AI/ML Engineer",
-    "Data Analyst",
-    "Machine Learning Developer",
-    "Data-Driven Problem Solver",
-  ],
-
-  headline: ["Building Intelligence.", "Turning Data Into Decisions."],
+  headline: ["I build LLM systems", "and the data pipelines they run on"],
 
   intro:
-    "I build LLM applications, voice agents and predictive models at Blu Parrot Ventures, along with the SQL pipelines and Power BI dashboards that make them trustworthy.",
+    "AI/ML Engineer at Blu Parrot Ventures in Gurugram. I've shipped an LLM pitch generator for Bajaj Capital, AI voice agents and multimodal ML models, plus the Python, SQL and Power BI work that keeps the numbers right.",
 
   manifesto: "I don't just analyze data. I build intelligence from it.",
 
@@ -53,7 +46,7 @@ export const profile = {
 /** True while a link still holds its placeholder value. */
 export const isPlaceholder = (url: string) => /YOUR_/.test(url);
 
-/** Verified, résumé-backed impact numbers. */
+/** Verified, resume-backed impact numbers. */
 export const impactMetrics = [
   {
     value: 40,

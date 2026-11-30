@@ -6,7 +6,10 @@ import { useEffect, useState } from "react";
 import { navItems } from "@/content/nav";
 import { isPlaceholder, profile } from "@/content/profile";
 import { useLenis, useScrollTo } from "@/components/providers/SmoothScroll";
-import { GithubIcon, LinkedinIcon, Monogram } from "@/components/ui/BrandIcons";
+import { Avatar } from "@/components/ui/Avatar";
+import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
+import { ResumeMenu } from "@/components/ui/ResumeMenu";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { EASE_OUT_EXPO } from "@/components/ui/Reveal";
 import { useIntroDone } from "@/lib/intro";
 import { cn } from "@/lib/utils";
@@ -84,7 +87,7 @@ export function Navbar() {
             className={cn(
               "flex h-14 items-center justify-between gap-4 rounded-2xl pl-2.5 pr-2 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500",
               scrolled
-                ? "border border-line bg-ink-900/65 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl backdrop-saturate-150"
+                ? "border border-line bg-ink-900/65 shadow-[0_8px_40px_-12px_var(--shadow)] backdrop-blur-xl backdrop-saturate-150"
                 : "border border-transparent",
             )}
           >
@@ -94,10 +97,10 @@ export function Navbar() {
               className="flex items-center gap-3 rounded-xl pr-2"
               aria-label={`${profile.name}, back to top`}
             >
-              <Monogram size={34} />
+              <Avatar size={36} preload />
               <span className="hidden flex-col leading-none xl:flex">
                 <span className="text-sm font-medium tracking-tight text-fg">{profile.name}</span>
-                <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+                <span className="mt-1 font-mono text-xs text-subtle">
                   AI/ML · Data
                 </span>
               </span>
@@ -120,7 +123,7 @@ export function Navbar() {
                       {isActive ? (
                         <motion.span
                           layoutId="nav-active"
-                          className="absolute inset-0 -z-10 rounded-full border border-white/10 bg-white/[0.06]"
+                          className="absolute inset-0 -z-10 rounded-full border border-tint/10 bg-tint/[0.06]"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         />
                       ) : null}
@@ -132,17 +135,12 @@ export function Navbar() {
             </ul>
 
             <div className="flex items-center gap-2">
-              <a
-                href={profile.resumes.primary.href}
-                download
-                className="hidden h-10 items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] px-4 text-[13px] text-fg transition-colors hover:border-white/25 hover:bg-white/[0.07] sm:inline-flex"
-              >
-                <Download size={14} aria-hidden /> Résumé
-              </a>
+              <ThemeToggle />
+              <ResumeMenu variant="nav" className="hidden sm:block" />
               <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-white/[0.03] text-fg lg:hidden"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-tint/[0.03] text-fg lg:hidden"
                 aria-expanded={open}
                 aria-controls="mobile-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
@@ -167,7 +165,6 @@ export function Navbar() {
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
             className="fixed inset-0 z-40 flex flex-col bg-ink-950/97 px-6 pb-10 pt-28 backdrop-blur-2xl lg:hidden"
           >
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-40 mask-radial" />
             <ul className="relative flex flex-1 flex-col justify-center gap-1">
               {navItems.map((item, i) => (
                 <motion.li
@@ -180,11 +177,10 @@ export function Navbar() {
                     href={`#${item.id}`}
                     onClick={go(item.id)}
                     className={cn(
-                      "flex items-baseline gap-4 py-2 text-[clamp(2rem,9vw,3rem)] font-medium tracking-[-0.03em]",
+                      "block py-2 text-[clamp(2rem,9vw,3rem)] font-medium tracking-[-0.02em]",
                       active === item.id ? "text-fg" : "text-muted",
                     )}
                   >
-                    <span className="font-mono text-xs text-cyan">0{i + 1}</span>
                     {item.label}
                   </a>
                 </motion.li>
@@ -196,9 +192,13 @@ export function Navbar() {
               transition={{ delay: 0.5 }}
               className="relative flex items-center justify-between border-t border-line pt-6"
             >
-              <a href={profile.resumes.primary.href} download className="inline-flex items-center gap-2 text-sm text-fg">
-                <Download size={15} aria-hidden /> Download résumé
-              </a>
+              <div className="flex flex-col gap-2.5">
+                {[profile.resumes.primary, profile.resumes.secondary].map((r) => (
+                  <a key={r.href} href={r.href} download className="inline-flex items-center gap-2 text-sm text-fg">
+                    <Download size={15} aria-hidden /> {r.label}
+                  </a>
+                ))}
+              </div>
               <div className="flex items-center gap-4 text-muted">
                 <SocialLink href={profile.links.github} label="GitHub">
                   <GithubIcon size={20} />

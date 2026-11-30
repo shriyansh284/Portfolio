@@ -98,17 +98,17 @@ export function Cursor() {
         ref={ringRef}
         aria-hidden
         data-state="default"
-        className="pointer-events-none fixed left-0 top-0 z-[130] flex h-9 w-9 items-center justify-center rounded-full border border-white/35 opacity-0 transition-[width,height,background-color,border-color,opacity] duration-300 ease-out data-[state=hover]:h-14 data-[state=hover]:w-14 data-[state=hover]:border-cyan/60 data-[state=hover]:bg-cyan/[0.06] data-[state=label]:h-[84px] data-[state=label]:w-[84px] data-[state=label]:border-transparent data-[state=label]:bg-[linear-gradient(135deg,#4C8DFF,#9B7BFF)] data-[state=text]:h-7 data-[state=text]:w-0.5 data-[state=text]:rounded-sm data-[state=text]:border-cyan/70 group"
+        className="pointer-events-none fixed left-0 top-0 z-[130] flex h-9 w-9 items-center justify-center rounded-full border border-tint/35 opacity-0 transition-[width,height,background-color,border-color,opacity] duration-300 ease-out data-[state=hover]:h-14 data-[state=hover]:w-14 data-[state=hover]:border-tint/60 data-[state=hover]:bg-tint/[0.04] data-[state=label]:h-[84px] data-[state=label]:w-[84px] data-[state=label]:border-transparent data-[state=label]:bg-[#2F6FEB] data-[state=text]:h-7 data-[state=text]:w-0.5 data-[state=text]:rounded-sm data-[state=text]:border-tint/70 group"
       >
         <span
           ref={labelRef}
-          className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-white opacity-0 transition-opacity duration-200 group-data-[state=label]:opacity-100"
+          className="font-mono text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-data-[state=label]:opacity-100"
         />
       </div>
       <div
         ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[131] h-1.5 w-1.5 rounded-full bg-cyan opacity-0 shadow-[0_0_12px_2px_rgba(61,217,235,0.7)]"
+        className="pointer-events-none fixed left-0 top-0 z-[131] h-1.5 w-1.5 rounded-full bg-fg opacity-0"
       />
     </>
   );

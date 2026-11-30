@@ -3,20 +3,45 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import type { TooltipContentProps } from "recharts";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/* Validated with the dataviz palette checker on the dark chart surface #0E1320 (all checks pass). */
+/* Validated with the dataviz palette checker on both chart surfaces, dark #0E1320 and light
+   #FFFFFF (all checks pass; orange is 2.99:1 on white, so every chart keeps a legend, labels
+   and a table view). The series colours are the same in both themes. */
 export const SERIES = ["#4C8DFF", "#E2793A", "#13A88A", "#9B7BFF"] as const;
 export const STATUS = { good: "#0aac23", neutral: "#4C8DFF", critical: "#dc3c3d" } as const;
 
-export const INK = { primary: "#E8ECF4", secondary: "#8B93A7", grid: "#1A2131", axis: "#2A3349", surface: "#0E1320" };
+const INK_DARK = {
+  primary: "#E8ECF4",
+  secondary: "#8B93A7",
+  grid: "#1A2131",
+  axis: "#2A3349",
+  surface: "#0E1320",
+  cursor: "rgba(255,255,255,0.03)",
+};
+const INK_LIGHT: typeof INK_DARK = {
+  primary: "#0E1424",
+  secondary: "#5F6A7D",
+  grid: "#E9EDF3",
+  axis: "#CBD3E1",
+  surface: "#FFFFFF",
+  cursor: "rgba(14,20,36,0.04)",
+};
+export type Ink = typeof INK_DARK;
 
-export const axisProps = {
-  stroke: INK.axis,
-  tick: { fill: INK.secondary, fontSize: 11 },
-  tickLine: false,
-  axisLine: { stroke: INK.axis },
-} as const;
+/** Axis, grid and label colours for the current theme (Recharts needs real colour values). */
+export function useChartInk(): Ink {
+  return useTheme() === "light" ? INK_LIGHT : INK_DARK;
+}
+
+export const axisPropsFor = (ink: Ink) =>
+  ({
+    stroke: ink.axis,
+    tick: { fill: ink.secondary, fontSize: 11 },
+    tickLine: false,
+    axisLine: { stroke: ink.axis },
+  }) as const;
 
 export const compact = (v: number) =>
   Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : Math.abs(v) >= 1e3 ? `${(v / 1e3).toFixed(v >= 1e4 ? 0 : 1)}K` : `${Math.round(v)}`;
@@ -37,7 +62,7 @@ export function ChartCard({
   legend?: { label: string; color: string }[];
 }) {
   return (
-    <figure className={cn("flex flex-col rounded-2xl border border-line bg-[#0E1320] p-4 sm:p-5", className)}>
+    <figure className={cn("flex flex-col rounded-2xl border border-line bg-chart p-4 sm:p-5", className)}>
       <figcaption className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <p className="text-sm font-medium text-fg">{title}</p>
@@ -98,14 +123,14 @@ export function KpiTile({
   const good = upIsGood === undefined ? null : dir === 0 ? null : (dir > 0) === upIsGood;
   const Icon = dir > 0 ? ArrowUpRight : dir < 0 ? ArrowDownRight : Minus;
   return (
-    <div className="rounded-2xl border border-line bg-[#0E1320] p-4">
+    <div className="rounded-2xl border border-line bg-chart p-4">
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-[26px]">{value}</p>
       {delta !== undefined ? (
         <p
           className={cn(
             "mt-1.5 inline-flex items-center gap-1 text-xs",
-            good === null ? "text-muted" : good ? "text-[#53c556]" : "text-[#eb6263]",
+            good === null ? "text-muted" : good ? "text-success" : "text-danger",
           )}
         >
           <Icon size={13} aria-hidden />
@@ -135,7 +160,7 @@ export function FilterPills<T extends string>({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">{label}</span>
+      <span className="font-mono text-xs text-subtle">{label}</span>
       <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-full border border-line bg-ink-950/60 p-1">
         {options.map((o) => (
           <button
@@ -146,7 +171,7 @@ export function FilterPills<T extends string>({
             onClick={() => onChange(o)}
             className={cn(
               "rounded-full px-3 py-1 text-xs transition-colors",
-              o === value ? "bg-white/10 text-fg" : "text-muted hover:text-fg",
+              o === value ? "bg-tint/10 text-fg" : "text-muted hover:text-fg",
             )}
           >
             {o}

@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { useReducedMotionPref } from "@/lib/hooks";
-import { ChartCard, DataTable, FilterPills, INK, KpiTile, SERIES, STATUS, axisProps, compact, makeTooltip, pct } from "./chart-kit";
+import { ChartCard, DataTable, FilterPills, KpiTile, SERIES, STATUS, axisPropsFor, compact, makeTooltip, pct, useChartInk } from "./chart-kit";
 import { EMPLOYMENT, MONTHS, PURPOSES, REGIONS, STATUSES, loans, type Loan } from "./sample-data";
 
 const REGION_OPTS = ["All", ...REGIONS] as const;
@@ -40,6 +40,8 @@ function summarize(rows: Loan[]) {
 const change = (cur: number, prev: number) => (prev ? (cur - prev) / prev : 0);
 
 export default function LoanDashboard() {
+  const ink = useChartInk();
+  const axisProps = axisPropsFor(ink);
   const reduced = useReducedMotionPref();
   const [region, setRegion] = useState<(typeof REGION_OPTS)[number]>("All");
   const [month, setMonth] = useState(11);
@@ -70,11 +72,11 @@ export default function LoanDashboard() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-line bg-ink-950/40 px-4 py-3">
         <FilterPills label="Region" options={REGION_OPTS} value={region} onChange={setRegion} />
         <label className="flex items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">MTD month</span>
+          <span className="font-mono text-xs text-subtle">MTD month</span>
           <select
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
-            className="rounded-full border border-line bg-ink-950/60 px-3 py-1.5 text-xs text-fg outline-none focus-visible:border-cyan"
+            className="rounded-full border border-line bg-ink-950/60 px-3 py-1.5 text-xs text-fg outline-none focus-visible:border-blue"
           >
             {MONTHS.map((m, i) => (
               <option key={m} value={i} className="bg-ink-900">
@@ -106,10 +108,10 @@ export default function LoanDashboard() {
           <div className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={d.trend} margin={{ top: 8, right: 16, bottom: 0, left: -6 }}>
-                <CartesianGrid vertical={false} stroke={INK.grid} />
+                <CartesianGrid vertical={false} stroke={ink.grid} />
                 <XAxis dataKey="month" {...axisProps} />
                 <YAxis {...axisProps} axisLine={false} tickFormatter={money} width={52} />
-                <Tooltip content={moneyTip} cursor={{ stroke: INK.secondary, strokeWidth: 1 }} />
+                <Tooltip content={moneyTip} cursor={{ stroke: ink.secondary, strokeWidth: 1 }} />
                 {(["funded", "received"] as const).map((k, i) => (
                   <Line
                     key={k}
@@ -119,7 +121,7 @@ export default function LoanDashboard() {
                     stroke={SERIES[i]}
                     strokeWidth={2}
                     dot={false}
-                    activeDot={{ r: 5, stroke: INK.surface, strokeWidth: 2, fill: SERIES[i] }}
+                    activeDot={{ r: 5, stroke: ink.surface, strokeWidth: 2, fill: SERIES[i] }}
                     isAnimationActive={!reduced}
                   />
                 ))}
@@ -140,7 +142,7 @@ export default function LoanDashboard() {
                 return (
                   <div
                     key={s.status}
-                    className="flex h-full items-center rounded-[4px] px-2 text-[11px] font-medium text-white"
+                    className="flex h-full items-center rounded-[4px] px-2 text-xs font-medium text-white"
                     style={{ width: `${share * 100}%`, background: statusColor[s.status] }}
                     title={`${s.status}: ${s.n.toLocaleString("en-US")} (${pct(share, 1)})`}
                   >
@@ -160,7 +162,7 @@ export default function LoanDashboard() {
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] leading-relaxed text-subtle">
+            <p className="text-xs leading-relaxed text-subtle">
               “Good” loans are fully paid or current; charged-off loans are the risk pool.
             </p>
           </div>
@@ -170,12 +172,12 @@ export default function LoanDashboard() {
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={d.byPurpose} layout="vertical" margin={{ top: 0, right: 48, bottom: 0, left: 8 }}>
-                <CartesianGrid horizontal={false} stroke={INK.grid} />
+                <CartesianGrid horizontal={false} stroke={ink.grid} />
                 <XAxis type="number" {...axisProps} tickFormatter={money} />
                 <YAxis type="category" dataKey="purpose" {...axisProps} axisLine={false} width={124} />
-                <Tooltip content={moneyTip} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                <Tooltip content={moneyTip} cursor={{ fill: ink.cursor }} />
                 <Bar dataKey="funded" name="Funded" fill={SERIES[0]} maxBarSize={18} radius={[0, 4, 4, 0]} isAnimationActive={!reduced}>
-                  <LabelList dataKey="funded" position="right" formatter={(v: unknown) => money(Number(v))} fill={INK.secondary} fontSize={11} />
+                  <LabelList dataKey="funded" position="right" formatter={(v: unknown) => money(Number(v))} fill={ink.secondary} fontSize={11} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -186,12 +188,12 @@ export default function LoanDashboard() {
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={d.byEmp} margin={{ top: 22, right: 8, bottom: 0, left: -12 }}>
-                <CartesianGrid vertical={false} stroke={INK.grid} />
+                <CartesianGrid vertical={false} stroke={ink.grid} />
                 <XAxis dataKey="emp" {...axisProps} interval={0} fontSize={10} />
                 <YAxis {...axisProps} axisLine={false} tickFormatter={compact} width={44} />
-                <Tooltip content={countTip} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                <Tooltip content={countTip} cursor={{ fill: ink.cursor }} />
                 <Bar dataKey="apps" name="Applications" fill={SERIES[0]} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={!reduced}>
-                  <LabelList dataKey="apps" position="top" formatter={(v: unknown) => compact(Number(v))} fill={INK.secondary} fontSize={11} />
+                  <LabelList dataKey="apps" position="top" formatter={(v: unknown) => compact(Number(v))} fill={ink.secondary} fontSize={11} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

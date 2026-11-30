@@ -16,7 +16,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "radial-gradient(circle at 85% 20%, rgba(76,141,255,0.35), transparent 45%), radial-gradient(circle at 70% 90%, rgba(155,123,255,0.28), transparent 45%), #080B12",
+          background: "#0B0F19",
           color: "#E8ECF4",
           fontFamily: "sans-serif",
         }}
@@ -27,7 +27,7 @@ export default function OpengraphImage() {
               width: 64,
               height: 64,
               borderRadius: 18,
-              border: "2px solid #7C9CFF",
+              border: "2px solid #3A4256",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -43,9 +43,9 @@ export default function OpengraphImage() {
             <div style={{ fontSize: 20, color: "#8B93A7" }}>{`AI/ML Engineer · Data Analyst · ${profile.location}`}</div>
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 76, fontWeight: 600, letterSpacing: -3, lineHeight: 1.04 }}>
-          <div>Building Intelligence.</div>
-          <div style={{ color: "#9DB8FF" }}>Turning Data Into Decisions.</div>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 68, fontWeight: 600, letterSpacing: -2, lineHeight: 1.08 }}>
+          <div>{profile.headline[0]}</div>
+          <div style={{ color: "#8B93A7" }}>{profile.headline[1]}</div>
         </div>
         <div style={{ display: "flex", gap: 40, fontSize: 20, color: "#8B93A7" }}>
           {impactMetrics.slice(0, 3).map((m) => (

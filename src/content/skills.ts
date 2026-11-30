@@ -1,6 +1,6 @@
 /**
  * Skills are grouped and mapped to *evidence*: the projects where each one was applied.
- * No proficiency percentages. A skill with no project mapping is part of the résumé
+ * No proficiency percentages. A skill with no project mapping is part of the resume
  * toolkit but isn't tied to a specific project write-up.
  *
  * `usedIn` values are project slugs from ./projects.ts. "blu-parrot" means the
@@ -30,7 +30,7 @@ export const skillCategories: SkillCategory[] = [
     label: "Generative & Agentic AI",
     short: "GenAI",
     description: "LLM applications, agents, retrieval and voice AI.",
-    color: "#9B7BFF",
+    color: "#4C8DFF",
   },
   {
     id: "ml",
@@ -44,28 +44,28 @@ export const skillCategories: SkillCategory[] = [
     label: "Data Analytics",
     short: "Analytics",
     description: "From messy tables to trustworthy, analysis-ready data.",
-    color: "#3DD9EB",
+    color: "#4C8DFF",
   },
   {
     id: "viz",
     label: "Visualization & BI",
     short: "BI",
     description: "Dashboards and reporting that people act on.",
-    color: "#5EEAD4",
+    color: "#4C8DFF",
   },
   {
     id: "eng",
     label: "Engineering & Cloud",
     short: "Platform",
     description: "APIs, interfaces, databases and deployment.",
-    color: "#7C9CFF",
+    color: "#4C8DFF",
   },
   {
     id: "lang",
     label: "Languages & Querying",
     short: "Core",
     description: "The everyday foundation.",
-    color: "#E8ECF4",
+    color: "#4C8DFF",
   },
 ];
 
@@ -197,6 +197,30 @@ export const skills: Skill[] = [
     category: "genai",
     blurb: "Conversational voice agents and multilingual transcription.",
     usedIn: ["ai-voice-calling-agents", "multilingual-voice-registration"],
+  },
+  {
+    name: "Sarvam AI",
+    category: "genai",
+    blurb: "Speech and language models for Indian languages, used in voice agents.",
+    usedIn: ["ai-voice-calling-agents", "multilingual-voice-registration"],
+  },
+  {
+    name: "OpenAI Whisper",
+    category: "genai",
+    blurb: "Speech-to-text transcription in voice pipelines.",
+    usedIn: ["ai-voice-calling-agents", "multilingual-voice-registration"],
+  },
+  {
+    name: "ElevenLabs",
+    category: "genai",
+    blurb: "Text-to-speech voices for voice agents.",
+    usedIn: ["ai-voice-calling-agents", "multilingual-voice-registration"],
+  },
+  {
+    name: "MCP servers",
+    category: "genai",
+    blurb: "Model Context Protocol servers that connect agents to tools and data.",
+    usedIn: ["ai-voice-calling-agents"],
   },
 
   // Data Analytics

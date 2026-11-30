@@ -37,14 +37,14 @@ export function Manifesto({ text, accentFrom }: { text: string; accentFrom: numb
   return (
     <p
       ref={ref}
-      className="text-[clamp(2rem,5.4vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.04em] text-fg text-balance"
+      className="text-[clamp(2rem,5.4vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.025em] text-fg text-balance"
     >
       {words.map((w, i) => (
         <span key={i}>
           <span
             data-word
             className={
-              i >= accentFrom ? "inline-block font-serif font-normal italic text-gradient pr-[0.06em]" : "inline-block"
+              i >= accentFrom ? "inline-block text-blue" : "inline-block"
             }
           >
             {w}

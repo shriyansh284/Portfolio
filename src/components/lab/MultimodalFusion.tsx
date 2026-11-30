@@ -55,7 +55,7 @@ export function MultimodalFusion() {
     setFocus(m);
   };
 
-  const accent = "#9B7BFF";
+  const accent = "#4C8DFF";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-8">
@@ -64,74 +64,74 @@ export function MultimodalFusion() {
           <svg viewBox="0 0 640 300" className="h-auto w-full" role="img" aria-label={`Multimodal architecture with ${activeCount} of 3 modalities active.`}>
             {rows.map((r) => {
               const enabled = on[r.id];
-              const stroke = enabled ? accent : "rgba(232,236,244,0.1)";
+              const stroke = enabled ? accent : "rgba(var(--fg-rgb), 0.1)";
               return (
                 <g key={r.id} opacity={enabled ? 1 : 0.35} style={{ transition: "opacity .4s" }}>
                   {/* input */}
                   <g onMouseEnter={() => setFocus(r.id)} onClick={() => toggle(r.id)} style={{ cursor: "pointer" }} data-cursor>
-                    <rect x="16" y={r.y - 26} width="120" height="52" rx="12" fill="#0b0f19" stroke={enabled ? "rgba(232,236,244,0.3)" : "rgba(232,236,244,0.12)"} />
-                    <text x="76" y={r.y + 4} textAnchor="middle" fontSize="12" fill="#E8ECF4">
+                    <rect x="16" y={r.y - 26} width="120" height="52" rx="12" style={{ fill: "var(--color-ink-900)", stroke: enabled ? "rgba(var(--fg-rgb), 0.3)" : "rgba(var(--fg-rgb), 0.12)" }} />
+                    <text x="76" y={r.y + 4} textAnchor="middle" fontSize="12" style={{ fill: "var(--color-fg)" }}>
                       {r.label}
                     </text>
                   </g>
-                  <path d={`M136 ${r.y} H196`} stroke={stroke} strokeWidth="1.5" className={enabled ? "flow-dash" : undefined} />
+                  <path d={`M136 ${r.y} H196`} strokeWidth="1.5" className={enabled ? "flow-dash" : undefined} style={{ stroke: stroke }} />
                   {/* encoder */}
                   <g onMouseEnter={() => setFocus(r.id)} style={{ cursor: "default" }}>
                     {r.id === "image" ? (
                       [0, 1, 2].map((k) => (
-                        <rect key={k} x={200 + k * 8} y={r.y - 22 + k * 4} width="56" height="36" rx="6" fill="#0b0f19" stroke={stroke} strokeOpacity={0.5 + k * 0.25} />
+                        <rect key={k} x={200 + k * 8} y={r.y - 22 + k * 4} width="56" height="36" rx="6" strokeOpacity={0.5 + k * 0.25} style={{ fill: "var(--color-ink-900)", stroke: stroke }} />
                       ))
                     ) : r.id === "text" ? (
                       <>
-                        <rect x="200" y={r.y - 22} width="72" height="44" rx="8" fill="#0b0f19" stroke={stroke} />
+                        <rect x="200" y={r.y - 22} width="72" height="44" rx="8" style={{ fill: "var(--color-ink-900)", stroke: stroke }} />
                         {[0, 1, 2].map((k) => (
-                          <rect key={k} x={208 + k * 20} y={r.y - 6} width="16" height="12" rx="3" fill={stroke} opacity="0.5" />
+                          <rect key={k} x={208 + k * 20} y={r.y - 6} width="16" height="12" rx="3" opacity="0.5" style={{ fill: stroke }} />
                         ))}
                       </>
                     ) : (
                       <>
-                        <rect x="200" y={r.y - 22} width="72" height="44" rx="8" fill="#0b0f19" stroke={stroke} />
+                        <rect x="200" y={r.y - 22} width="72" height="44" rx="8" style={{ fill: "var(--color-ink-900)", stroke: stroke }} />
                         {[0, 1, 2, 3, 4].map((k) => (
-                          <rect key={k} x={210 + k * 11} y={r.y + 12 - [16, 26, 10, 22, 18][k]} width="6" height={[16, 26, 10, 22, 18][k]} rx="2" fill={stroke} opacity="0.6" />
+                          <rect key={k} x={210 + k * 11} y={r.y + 12 - [16, 26, 10, 22, 18][k]} width="6" height={[16, 26, 10, 22, 18][k]} rx="2" opacity="0.6" style={{ fill: stroke }} />
                         ))}
                       </>
                     )}
-                    <text x="236" y={r.y + 38} textAnchor="middle" fontSize="9.5" fill="#8B93A7" style={{ fontFamily: "var(--font-geist-mono)" }}>
+                    <text x="236" y={r.y + 38} textAnchor="middle" fontSize="9.5" style={{ fill: "var(--color-muted)", fontFamily: "var(--font-code)" }}>
                       {r.enc}
                     </text>
                   </g>
-                  <path d={`M276 ${r.y} C 340 ${r.y}, 340 150, 396 150`} fill="none" stroke={stroke} strokeWidth="1.5" className={enabled ? "flow-dash" : undefined} />
+                  <path d={`M276 ${r.y} C 340 ${r.y}, 340 150, 396 150`} fill="none" strokeWidth="1.5" className={enabled ? "flow-dash" : undefined} style={{ stroke: stroke }} />
                 </g>
               );
             })}
 
             {/* fusion */}
             <g onMouseEnter={() => setFocus("fusion")} style={{ cursor: "default" }}>
-              <circle cx="420" cy="150" r="26" fill="#0b0f19" stroke={accent} strokeWidth="1.8" />
+              <circle cx="420" cy="150" r="26" stroke={accent} strokeWidth="1.8" style={{ fill: "var(--color-ink-900)" }} />
               {rows.map((r, k) => (
-                <circle key={r.id} cx={410 + k * 10} cy="150" r="3.5" fill={on[r.id] ? accent : "rgba(232,236,244,0.15)"} style={{ transition: "fill .4s" }} />
+                <circle key={r.id} cx={410 + k * 10} cy="150" r="3.5" style={{ fill: on[r.id] ? accent : "rgba(var(--fg-rgb), 0.15)", transition: "fill .4s" }} />
               ))}
-              <text x="420" y="196" textAnchor="middle" fontSize="9.5" fill="#8B93A7" style={{ fontFamily: "var(--font-geist-mono)" }}>
+              <text x="420" y="196" textAnchor="middle" fontSize="9.5" style={{ fill: "var(--color-muted)", fontFamily: "var(--font-code)" }}>
                 FUSION
               </text>
             </g>
             <path d="M446 150 H486" stroke={accent} strokeWidth="1.5" className="flow-dash" />
             {/* xgboost tree */}
             <g onMouseEnter={() => setFocus("xgb")} style={{ cursor: "default" }}>
-              <rect x="486" y="118" width="64" height="64" rx="12" fill="#0b0f19" stroke="rgba(232,236,244,0.3)" />
-              <circle cx="518" cy="134" r="4" fill="#E8ECF4" />
-              <path d="M518 134 L504 152 M518 134 L532 152 M504 152 L498 168 M504 152 L510 168 M532 152 L538 168" stroke="#E8ECF4" strokeOpacity="0.6" />
+              <rect x="486" y="118" width="64" height="64" rx="12" style={{ fill: "var(--color-ink-900)", stroke: "rgba(var(--fg-rgb), 0.3)" }} />
+              <circle cx="518" cy="134" r="4" style={{ fill: "var(--color-fg)" }} />
+              <path d="M518 134 L504 152 M518 134 L532 152 M504 152 L498 168 M504 152 L510 168 M532 152 L538 168" strokeOpacity="0.6" style={{ stroke: "var(--color-fg)" }} />
               {[504, 532].map((x) => (
                 <circle key={x} cx={x} cy="152" r="3" fill={accent} />
               ))}
-              <text x="518" y="200" textAnchor="middle" fontSize="9.5" fill="#8B93A7" style={{ fontFamily: "var(--font-geist-mono)" }}>
+              <text x="518" y="200" textAnchor="middle" fontSize="9.5" style={{ fill: "var(--color-muted)", fontFamily: "var(--font-code)" }}>
                 XGBOOST
               </text>
             </g>
             <path d="M550 150 H578" stroke={accent} strokeWidth="1.5" className="flow-dash" />
             <g onMouseEnter={() => setFocus("out")} style={{ cursor: "default" }}>
               <rect x="578" y="128" width="54" height="44" rx="10" fill={accent} fillOpacity="0.15" stroke={accent} />
-              <text x="605" y="155" textAnchor="middle" fontSize="11" fill="#E8ECF4">
+              <text x="605" y="155" textAnchor="middle" fontSize="11" style={{ fill: "var(--color-fg)" }}>
                 Rent
               </text>
             </g>
@@ -139,7 +139,7 @@ export function MultimodalFusion() {
         </div>
 
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">Toggle a modality</p>
+          <p className="font-mono text-xs text-subtle">Toggle a modality</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {rows.map(({ id, label, Icon }) => (
               <button
@@ -149,7 +149,7 @@ export function MultimodalFusion() {
                 onClick={() => toggle(id)}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors",
-                  on[id] ? "border-violet/50 bg-violet/10 text-fg" : "border-line text-subtle line-through hover:text-muted",
+                  on[id] ? "border-blue/50 bg-blue/10 text-fg" : "border-line text-subtle line-through hover:text-muted",
                 )}
               >
                 <Icon size={15} aria-hidden /> {label}
@@ -163,13 +163,13 @@ export function MultimodalFusion() {
         <div className="min-h-[180px] rounded-2xl border border-line bg-ink-950/70 p-5" aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.div key={focus} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-violet">Component</p>
+              <p className="font-mono text-xs text-blue">Component</p>
               <h4 className="mt-2 text-lg font-medium tracking-tight text-fg">{info[focus].title}</h4>
               <p className="mt-2 text-sm leading-relaxed text-muted">{info[focus].body}</p>
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className="rounded-2xl border border-line bg-white/[0.02] p-5 text-sm leading-relaxed text-muted">
+        <div className="rounded-2xl border border-line bg-tint/[0.02] p-5 text-sm leading-relaxed text-muted">
           {off.length ? (
             <>
               With <span className="text-fg">{off.join(" and ")}</span> switched off, the model loses that part of the listing. Combining modalities exists to recover the signal a single-modality model misses.
@@ -178,7 +178,7 @@ export function MultimodalFusion() {
             <>All three modalities feed the predictor: what the property looks like, how it&apos;s described, and its structured attributes.</>
           )}
         </div>
-        <p className="font-mono text-[10.5px] leading-relaxed text-subtle">
+        <p className="font-mono text-xs leading-relaxed text-subtle">
           Illustrative and simplified. No model runs here, and toggling modalities doesn&apos;t produce scores.
         </p>
       </div>

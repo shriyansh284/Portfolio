@@ -28,7 +28,7 @@ export default function Home() {
         <Education />
         <Contact />
       </main>
-      <Footer />
+      <Footer year={new Date().getFullYear()} />
     </>
   );
 }

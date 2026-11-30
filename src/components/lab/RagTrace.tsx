@@ -171,7 +171,7 @@ export function RagTrace() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
       <div className="flex flex-col gap-5">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">Pick a question</p>
+          <p className="font-mono text-xs text-subtle">Pick a question</p>
           <div className="mt-2 grid gap-2">
             {scenarios.map((s) => (
               <button
@@ -181,7 +181,7 @@ export function RagTrace() {
                 aria-pressed={s.id === sid}
                 className={cn(
                   "rounded-xl border px-4 py-3 text-left text-sm transition-colors",
-                  s.id === sid ? "border-cyan/40 bg-cyan/[0.06] text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
+                  s.id === sid ? "border-blue/40 bg-blue/[0.06] text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
                 )}
               >
                 “{s.question}”
@@ -191,7 +191,7 @@ export function RagTrace() {
         </div>
 
         <div className="rounded-2xl border border-line bg-ink-950/70 p-3">
-          <svg viewBox="0 0 500 240" className="h-auto w-full" role="img" aria-label={`Agent graph. Current step: ${done ? "answer ready" : current.title}.`}>
+          <svg viewBox="0 0 500 256" className="h-auto w-full" role="img" aria-label={`Agent graph. Current step: ${done ? "answer ready" : current.title}.`}>
             {edges.map(([a, b]) => {
               const on = visited.has(a) && visited.has(b);
               return (
@@ -201,15 +201,14 @@ export function RagTrace() {
                   y1={nodes[a].y}
                   x2={nodes[b].x}
                   y2={nodes[b].y}
-                  stroke={on ? "#3DD9EB" : "rgba(232,236,244,0.12)"}
                   strokeWidth={on ? 1.6 : 1}
                   className={on ? "flow-dash" : undefined}
-                  style={{ transition: "stroke .4s" }}
+                  style={{ stroke: on ? "#4C8DFF" : "rgba(var(--fg-rgb), 0.12)", transition: "stroke .4s" }}
                 />
               );
             })}
-            <rect x="210" y="14" width="80" height="214" rx="14" fill="none" stroke="rgba(232,236,244,0.1)" strokeDasharray="3 5" />
-            <text x="250" y="236" textAnchor="middle" fontSize="9" fill="#5D667C" style={{ fontFamily: "var(--font-geist-mono)" }}>
+            <rect x="210" y="14" width="80" height="224" rx="14" fill="none" strokeDasharray="3 5" style={{ stroke: "rgba(var(--fg-rgb), 0.1)" }} />
+            <text x="250" y="251" textAnchor="middle" fontSize="9" style={{ fill: "var(--color-subtle)", fontFamily: "var(--font-code)" }}>
               TOOLS
             </text>
             {(Object.keys(nodes) as NodeId[]).map((id) => {
@@ -219,17 +218,16 @@ export function RagTrace() {
               return (
                 <g key={id}>
                   {isCurrent ? (
-                    <circle cx={n.x} cy={n.y} r="22" fill="#3DD9EB" opacity="0.15" className="animate-pulse-soft" style={{ transformBox: "fill-box", transformOrigin: "center" }} />
+                    <circle cx={n.x} cy={n.y} r="22" fill="none" stroke="#4C8DFF" strokeOpacity="0.5" style={{ transformBox: "fill-box", transformOrigin: "center" }} />
                   ) : null}
-                  <circle cx={n.x} cy={n.y} r="14" fill="#0b0f19" stroke={on ? "#3DD9EB" : "rgba(232,236,244,0.25)"} strokeWidth={isCurrent ? 2 : 1.3} style={{ transition: "stroke .4s" }} />
-                  <circle cx={n.x} cy={n.y} r="4" fill={on ? "#3DD9EB" : "rgba(232,236,244,0.25)"} style={{ transition: "fill .4s" }} />
+                  <circle cx={n.x} cy={n.y} r="14" strokeWidth={isCurrent ? 2 : 1.3} style={{ fill: "var(--color-ink-900)", stroke: on ? "#4C8DFF" : "rgba(var(--fg-rgb), 0.25)", transition: "stroke .4s" }} />
+                  <circle cx={n.x} cy={n.y} r="4" style={{ fill: on ? "#4C8DFF" : "rgba(var(--fg-rgb), 0.25)", transition: "fill .4s" }} />
                   <text
                     x={n.x}
                     y={n.y + (id === "sql" ? -22 : 32)}
                     textAnchor="middle"
                     fontSize="10"
-                    fill={on ? "#E8ECF4" : "#5D667C"}
-                    style={{ fontFamily: "var(--font-geist-mono)", transition: "fill .4s" }}
+                    style={{ fill: on ? "var(--color-fg)" : "var(--color-subtle)", fontFamily: "var(--font-code)", transition: "fill .4s" }}
                   >
                     {n.label}
                   </text>
@@ -272,7 +270,7 @@ export function RagTrace() {
           >
             <ChevronRight size={16} />
           </button>
-          <span className="ml-auto font-mono text-[11px] text-subtle tabular-nums">
+          <span className="ml-auto font-mono text-xs text-subtle tabular-nums">
             step {Math.min(step + 1, total)}/{total}
           </span>
         </div>
@@ -280,8 +278,8 @@ export function RagTrace() {
 
       {/* Trace log */}
       <div className="flex min-h-[420px] flex-col rounded-2xl border border-line bg-ink-950/70">
-        <div className="flex items-center gap-2 border-b border-line px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-subtle">
-          <span className="h-2 w-2 rounded-full bg-cyan/70" /> trace · {scenario.id}
+        <div className="flex items-center gap-2 border-b border-line px-4 py-3 font-mono text-xs text-subtle">
+          <span className="h-2 w-2 rounded-full bg-blue/70" /> trace · {scenario.id}
         </div>
         <ol ref={logRef} className="no-scrollbar max-h-[460px] flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite" data-lenis-prevent>
           <AnimatePresence initial={false}>
@@ -291,11 +289,11 @@ export function RagTrace() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35 }}
-                className="rounded-xl border border-line bg-white/[0.02] p-3.5"
+                className="rounded-xl border border-line bg-tint/[0.02] p-3.5"
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium text-fg">{s.title}</p>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-cyan">{nodes[s.node].label}</span>
+                  <span className="font-mono text-xs text-blue">{nodes[s.node].label}</span>
                 </div>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{s.detail}</p>
                 {s.code ? (
@@ -307,12 +305,12 @@ export function RagTrace() {
                   <ul className="mt-2.5 space-y-1.5">
                     {s.chunks.map((c) => (
                       <li key={c.id} className="rounded-lg border border-line bg-ink-950 p-2.5">
-                        <div className="flex items-center justify-between font-mono text-[10.5px]">
+                        <div className="flex items-center justify-between font-mono text-xs">
                           <span className="text-fg/80">{c.id}</span>
-                          <span className="text-cyan">sim {c.score.toFixed(2)}</span>
+                          <span className="text-blue">sim {c.score.toFixed(2)}</span>
                         </div>
-                        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/5">
-                          <div className="h-full rounded-full bg-gradient-to-r from-blue to-cyan" style={{ width: `${c.score * 100}%` }} />
+                        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-tint/5">
+                          <div className="h-full rounded-full bg-blue" style={{ width: `${c.score * 100}%` }} />
                         </div>
                         <p className="mt-1.5 text-[12px] leading-snug text-muted">{c.text}</p>
                       </li>
@@ -326,9 +324,9 @@ export function RagTrace() {
                 key={`${scenario.id}-answer`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-xl border border-cyan/30 bg-cyan/[0.06] p-4"
+                className="rounded-xl border border-blue/30 bg-blue/[0.06] p-4"
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan">Answer · grounded & logged</p>
+                <p className="font-mono text-xs text-blue">Answer · grounded & logged</p>
                 <p className="mt-2 text-sm leading-relaxed text-fg">{scenario.answer}</p>
               </motion.li>
             ) : null}

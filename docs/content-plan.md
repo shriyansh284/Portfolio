@@ -1,7 +1,7 @@
 # Content Plan — Shriyansh Bansal Portfolio
 
-Source of truth: two résumés (AI/ML Engineer version and Data Analyst version), merged.
-Every fact on the site traces back to one of them. Anything not in the résumés is either
+Source of truth: two resumes (AI/ML Engineer version and Data Analyst version), merged.
+Every fact on the site traces back to one of them. Anything not in the resumes is either
 left out or marked as a placeholder in `src/content/profile.ts`.
 
 ## 1. Identity
@@ -12,8 +12,8 @@ left out or marked as a placeholder in `src/content/profile.ts`.
 | Current role | AI/ML Engineer, Blu Parrot Ventures Private Limited (Jan 2026 – Present, Gurugram) | both |
 | Location | Gurgaon / Gurugram, India | both |
 | Email | shriyanshbansal98@gmail.com | both |
-| Phone | Kept off the website on purpose (spam); still in the résumé PDFs | both |
-| LinkedIn / GitHub | **PLACEHOLDER**: the résumés show the labels but not the URLs | — |
+| Phone | Kept off the website on purpose (spam); still in the resume PDFs | both |
+| LinkedIn / GitHub | **PLACEHOLDER**: the resumes show the labels but not the URLs | — |
 
 ## 2. Positioning
 
@@ -33,7 +33,7 @@ Tagline: *"I don't just analyze data. I build intelligence from it."*
 | 85% model performance on 50K+ records | Multimodal house rent prediction (XGBoost + CNN + NLP) |
 | 3 languages | Voice registration workflows (Hindi, English, Hinglish) |
 
-"85% model performance" is kept word for word because the résumé doesn't name the metric
+"85% model performance" is kept word for word because the resume doesn't name the metric
 (accuracy, R² and so on). Don't relabel it.
 
 ## 4. Projects → categories
@@ -54,9 +54,9 @@ Tagline: *"I don't just analyze data. I build intelligence from it."*
 Client work has no repo link (proprietary). Personal projects link to the GitHub profile
 until per-repo URLs are added.
 
-Case-study sections that the résumés don't support (for example personal "learnings")
+Case-study sections that the resumes don't support (for example personal "learnings")
 are not invented. The "Challenges & decisions" sections only describe design choices
-the résumés document (least-privilege DB roles, audit log, RAG grounding, and so on).
+the resumes document (least-privilege DB roles, audit log, RAG grounding, and so on).
 
 ## 5. Skills (merged, evidence-mapped)
 
@@ -71,7 +71,7 @@ the résumés document (least-privilege DB roles, audit log, RAG grounding, and 
 - **Engineering & Cloud**: FastAPI, Streamlit, React, Docker, GitHub Actions, AWS EC2, Azure
   (Container Apps, DevOps), Databricks, PostgreSQL, MongoDB, SQL Server (SSMS), Jupyter
 
-Not shown because the résumés don't list them: TensorFlow, MySQL, JavaScript, Git.
+Not shown because the resumes don't list them: TensorFlow, MySQL, JavaScript, Git.
 No proficiency percentages. Each skill shows **where it was applied** instead.
 
 ## 6. Education, certification, leadership
@@ -101,8 +101,8 @@ No proficiency percentages. Each skill shows **where it was applied** instead.
 
 ## 8. Visual direction
 
-- Dark, cinematic: `#080B12` base, `#101522` surfaces, electric blue `#4C8DFF`,
-  violet `#9B7BFF`, cyan `#3DD9EB`; soft white `#E8ECF4`, muted `#8B93A7`
-- Type: Geist (UI), Geist Mono (technical labels), Instrument Serif italic (editorial accents)
+- Dark: `#080B12` base, `#101522` surfaces, one accent (blue `#4C8DFF`), soft white
+  `#E8ECF4`, muted `#8B93A7`. No gradient text, no multi-colour glows
+- Type: IBM Plex Sans (UI and headings), IBM Plex Mono (technical labels). No serif accents
 - Motion: expo-out easing, 0.6–1.0s reveals, small staggers, springs for magnetic and tilt
   effects. Everything respects `prefers-reduced-motion`, and mobile gets lighter effects.

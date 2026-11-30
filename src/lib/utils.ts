@@ -23,8 +23,13 @@ export function gaussian(rand: () => number, mean = 0, sd = 1) {
 
 export const accentHex = {
   blue: "#4C8DFF",
-  violet: "#9B7BFF",
-  cyan: "#3DD9EB",
 } as const;
 
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+/**
+ * Round to 2 decimals. Use for any SVG coordinate computed with Math.sin/cos/exp/log during
+ * server rendering: Node and the browser can differ in the last digit of those functions,
+ * which React reports as a hydration mismatch.
+ */
+export const round2 = (v: number) => Math.round(v * 100) / 100;

@@ -6,7 +6,8 @@ import { getProject, projects } from "@/content/projects";
 import { profile } from "@/content/profile";
 import { CaseStudy } from "@/components/projects/CaseStudy";
 import { Footer } from "@/components/layout/Footer";
-import { Monogram } from "@/components/ui/BrandIcons";
+import { Avatar } from "@/components/ui/Avatar";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 type Params = Promise<{ slug: string }>;
 
@@ -43,15 +44,18 @@ export default async function ProjectPage({ params }: { params: Params }) {
       <header className="sticky top-0 z-40 border-b border-line bg-ink-950/75 backdrop-blur-xl">
         <div className="container-x flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-3" aria-label={`${profile.name}, home`}>
-            <Monogram size={32} />
+            <Avatar size={34} preload />
             <span className="hidden text-sm font-medium text-fg sm:block">{profile.name}</span>
           </Link>
-          <Link
-            href="/#projects"
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] px-4 text-sm text-fg transition-colors hover:bg-white/[0.07]"
-          >
-            <ArrowLeft size={15} aria-hidden /> All projects
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              href="/#projects"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong bg-tint/[0.03] px-4 text-sm text-fg transition-colors hover:bg-tint/[0.07]"
+            >
+              <ArrowLeft size={15} aria-hidden /> All projects
+            </Link>
+          </div>
         </div>
       </header>
       <main id="main" className="container-x py-6 sm:py-10">
@@ -59,7 +63,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <CaseStudy project={project} variant="page" />
         </div>
       </main>
-      <Footer minimal />
+      <Footer year={new Date().getFullYear()} minimal />
     </>
   );
 }

@@ -5,13 +5,13 @@ import Link from "next/link";
 import { navItems } from "@/content/nav";
 import { profile } from "@/content/profile";
 import { useScrollTo } from "@/components/providers/SmoothScroll";
-import { GithubIcon, LinkedinIcon, Monogram } from "@/components/ui/BrandIcons";
+import { Avatar } from "@/components/ui/Avatar";
+import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { useClock } from "@/lib/hooks";
 import { SocialLink } from "./Navbar";
 
-const YEAR = new Date().getFullYear();
-
-export function Footer({ minimal = false }: { minimal?: boolean }) {
+/** `year` comes from the server so the prerendered HTML and the browser always agree. */
+export function Footer({ year, minimal = false }: { year: number; minimal?: boolean }) {
   const scrollTo = useScrollTo();
   const time = useClock(profile.timezone);
 
@@ -22,7 +22,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
           <div className="grid gap-10 pb-10 md:grid-cols-[1.4fr_1fr_auto]">
             <div>
               <div className="flex items-center gap-3">
-                <Monogram size={38} />
+                <Avatar size={40} />
                 <div>
                   <p className="text-sm font-medium text-fg">{profile.name}</p>
                   <p className="text-xs text-subtle">AI/ML Engineer · Data Analyst</p>
@@ -68,7 +68,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
         ) : null}
         <div className="flex flex-col gap-3 border-t border-line pt-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {YEAR} {profile.name}. Designed &amp; built from scratch with Next.js, Three.js and Motion.
+            © {year} {profile.name}. Built with Next.js, Three.js and GSAP.
           </p>
           <p className="font-mono">
             {profile.location}

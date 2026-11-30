@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { profile } from "@/content/profile";
@@ -7,14 +7,18 @@ import { Cursor } from "@/components/layout/Cursor";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { loaderBootScript } from "@/lib/intro";
 import { personJsonLd, safeJsonForScript, siteTitle, siteUrl } from "@/lib/site";
+import { themeBootScript } from "@/lib/theme-script";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-const serif = Instrument_Serif({
+const sans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
+  weight: ["400", "500", "600"],
+  variable: "--font-ui",
+  display: "swap",
+});
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-code",
   display: "swap",
 });
 
@@ -64,16 +68,17 @@ export default function RootLayout({
   modal,
 }: Readonly<{ children: React.ReactNode; modal: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Both inline scripts are build-time constants: no user input ever reaches them. */}
+        {/* All inline scripts are build-time constants: no user input ever reaches them. */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: loaderBootScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonForScript(personJsonLd()) }} />
         <noscript>
           <style>{`#site-loader{display:none!important}[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
-      <body className="grain min-h-screen">
+      <body className="min-h-screen">
         <a
           href="#main"
           className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-fg px-4 py-2 text-sm font-medium text-ink-950 transition-transform focus:translate-y-0"

@@ -30,9 +30,9 @@ const clean = (v: FormDataEntryValue | null, multiline = false) =>
 type Status = "idle" | "sending" | "sent" | "mailto" | "error" | "wait";
 
 const field =
-  "peer w-full rounded-xl border border-line bg-ink-950/60 px-4 pb-2.5 pt-6 text-[15px] text-fg outline-none transition-[border-color,box-shadow] placeholder:text-transparent focus:border-cyan/50 focus:shadow-[0_0_0_4px_rgba(61,217,235,0.08)] aria-[invalid=true]:border-[#eb6263]/60";
+  "peer w-full rounded-xl border border-line bg-ink-950/60 px-4 pb-2.5 pt-6 text-[15px] text-fg outline-none transition-[border-color,box-shadow] placeholder:text-transparent focus:border-blue/50 focus:shadow-[0_0_0_4px_rgba(76,141,255,0.08)] aria-[invalid=true]:border-danger/60";
 const floatLabel =
-  "pointer-events-none absolute left-4 top-4 origin-left text-[15px] text-subtle transition-all duration-200 peer-focus:top-2 peer-focus:text-[11px] peer-focus:text-cyan peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[11px]";
+  "pointer-events-none absolute left-4 top-4 origin-left text-[15px] text-subtle transition-all duration-200 peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-xs";
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -108,7 +108,7 @@ export function ContactForm() {
             Your name
           </label>
           {errors.name ? (
-            <p id="cf-name-err" className="mt-1.5 text-xs text-[#eb6263]">
+            <p id="cf-name-err" className="mt-1.5 text-xs text-danger">
               {errors.name}
             </p>
           ) : null}
@@ -119,7 +119,7 @@ export function ContactForm() {
             Email
           </label>
           {errors.email ? (
-            <p id="cf-email-err" className="mt-1.5 text-xs text-[#eb6263]">
+            <p id="cf-email-err" className="mt-1.5 text-xs text-danger">
               {errors.email}
             </p>
           ) : null}
@@ -140,7 +140,7 @@ export function ContactForm() {
           What are you working on?
         </label>
         {errors.message ? (
-          <p id="cf-message-err" className="mt-1.5 text-xs text-[#eb6263]">
+          <p id="cf-message-err" className="mt-1.5 text-xs text-danger">
             {errors.message}
           </p>
         ) : null}
@@ -152,12 +152,12 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="group relative inline-flex h-12 items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(110deg,#3d7bff,#7c5cff_55%,#3dd9eb)] px-6 text-sm font-medium text-white shadow-[0_10px_40px_-12px_rgba(76,141,255,0.7)] transition-shadow hover:shadow-[0_14px_50px_-10px_rgba(124,92,255,0.85)] disabled:opacity-70"
+          className="group relative inline-flex h-12 items-center gap-2.5 rounded-full bg-[#2F6FEB] px-6 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-[#3B7BFF] disabled:opacity-70"
         >
-          {status === "sending" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />}
+          {status === "sending" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />}
           {status === "sending" ? "Sending…" : "Send message"}
         </button>
-        <p className="text-xs text-subtle">{ENDPOINT ? "I usually reply within a couple of days." : "Opens your email app with the message ready."}</p>
+        <p className="text-xs text-subtle">{ENDPOINT ? "Your message comes straight to my inbox." : "Opens your email app with the message ready."}</p>
       </div>
 
       <div id="form-status" aria-live="polite">
@@ -169,12 +169,12 @@ export function ContactForm() {
               exit={{ opacity: 0 }}
               className={cn(
                 "flex items-start gap-2 rounded-xl border px-4 py-3 text-sm",
-                status === "error" ? "border-[#eb6263]/30 bg-[#eb6263]/[0.06] text-fg" : "border-[#53c556]/30 bg-[#53c556]/[0.06] text-fg",
+                status === "error" ? "border-danger/30 bg-danger/[0.06] text-fg" : "border-success/30 bg-success/[0.06] text-fg",
               )}
             >
-              <CheckCircle2 size={16} className={cn("mt-0.5 shrink-0", status === "error" ? "text-[#eb6263]" : "text-[#53c556]")} aria-hidden />
+              <CheckCircle2 size={16} className={cn("mt-0.5 shrink-0", status === "error" ? "text-danger" : "text-success")} aria-hidden />
               <span>
-                {status === "sent" && "Thanks! Your message is on its way. I'll get back to you soon."}
+                {status === "sent" && "Thanks, your message is on its way. I'll get back to you soon."}
                 {status === "wait" && "Your last message was just sent. Please wait a moment before sending another."}
                 {status === "mailto" && (
                   <>

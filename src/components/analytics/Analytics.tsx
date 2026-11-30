@@ -11,13 +11,13 @@ import { cn } from "@/lib/utils";
 
 const Skeleton = () => (
   <div className="space-y-3">
-    <div className="h-12 animate-pulse rounded-2xl bg-white/[0.03]" />
+    <div className="h-12 animate-pulse rounded-2xl bg-tint/[0.03]" />
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-24 animate-pulse rounded-2xl bg-white/[0.03]" />
+        <div key={i} className="h-24 animate-pulse rounded-2xl bg-tint/[0.03]" />
       ))}
     </div>
-    <div className="h-72 animate-pulse rounded-2xl bg-white/[0.03]" />
+    <div className="h-72 animate-pulse rounded-2xl bg-tint/[0.03]" />
   </div>
 );
 const ChurnDashboard = dynamic(() => import("./ChurnDashboard"), { ssr: false, loading: Skeleton });
@@ -45,20 +45,18 @@ export function Analytics() {
   return (
     <section id="analytics" aria-labelledby="analytics-title" className="relative py-28 sm:py-36">
       <div aria-hidden className="absolute inset-x-0 top-0 hairline" />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-24 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-blue/[0.07] blur-[140px]" />
       <div className="container-x relative">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHeading
             id="analytics-title"
-            index="06"
             eyebrow="Analytics"
-            title="From raw data to *decisions.*"
+            title="Dashboards you can try"
             description="Two working dashboards built the way I build BI: clear KPIs, month-to-date versus previous month, segment drill-downs and one filter row that drives everything. Filter them, hover them, read the tables."
           />
           <Reveal delay={0.15}>
-            <div className="max-w-sm rounded-2xl border border-[#E2793A]/30 bg-[#E2793A]/[0.07] p-4">
+            <div className="max-w-sm rounded-2xl border border-warn/30 bg-warn/[0.07] p-4">
               <p className="flex items-center gap-2 text-xs font-medium text-fg">
-                <FlaskConical size={14} className="text-[#E2793A]" aria-hidden /> Sample data
+                <FlaskConical size={14} className="text-warn" aria-hidden /> Sample data
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted">
                 These numbers are synthetic, generated in your browser. They mirror the KPI structure of my projects; they aren&apos;t real customer, client or project results.

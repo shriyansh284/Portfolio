@@ -3,9 +3,8 @@
 /* ───────────────────────── Design tokens ───────────────────────── */
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, monospace;
 }
 
 @theme {
@@ -20,10 +19,17 @@
   --color-muted: #8b93a7;
   --color-subtle: #5d667c;
 
+  --color-soft: #b9c2d6;
+  --color-strong: #ffffff;
+
   --color-blue: #4c8dff;
-  --color-violet: #9b7bff;
-  --color-cyan: #3dd9eb;
-  --color-mint: #5eead4;
+  --color-danger: #eb6263;
+  --color-success: #53c556;
+  --color-warn: #e2793a;
+
+  /* Overlay hue for hover fills, chips and hairlines: white on dark, ink on light. */
+  --color-tint: #ffffff;
+  --color-chart: #0e1320;
 
   --color-line: rgb(255 255 255 / 0.07);
   --color-line-strong: rgb(255 255 255 / 0.13);
@@ -33,26 +39,15 @@
 
   --animate-marquee: marquee 38s linear infinite;
   --animate-spin-slow: spin 14s linear infinite;
-  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-frame-run: frame-run 7s linear infinite;
 
+  @keyframes frame-run {
+    to { stroke-dashoffset: -100; }
+  }
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
-  @keyframes pulse-soft {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.85); }
-  }
-}
-
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes rotate-angle {
-  to { --angle: 360deg; }
 }
 
 @keyframes dash-flow {
@@ -69,11 +64,6 @@
   50% { transform: scaleY(1); }
 }
 
-@keyframes draw-line {
-  from { stroke-dashoffset: var(--len, 600); }
-  to { stroke-dashoffset: 0; }
-}
-
 @keyframes blink {
   50% { opacity: 0; }
 }
@@ -86,6 +76,86 @@
 
 @keyframes loader-failsafe {
   to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* ───────────────────────── Themes ───────────────────────── */
+
+/* Values that aren't Tailwind colours: RGB triplets for rgba(), shadows, gradients, SVG halos. */
+:root {
+  --fg-rgb: 232, 236, 244;
+  --tint-rgb: 255, 255, 255;
+  --page-rgb: 8, 11, 18;
+  --shadow: rgba(0, 0, 0, 0.6);
+  --shadow-strong: rgba(0, 0, 0, 0.8);
+  --card-from: #121a2c;
+  --card-mid: #0c111d;
+  --card-to: #0a0e18;
+  --map-from: #0f1526;
+  --map-to: #0a0d16;
+  --halo: #0a0d16;
+  --glass-from: rgb(21 27 43 / 0.62);
+  --glass-to: rgb(16 21 34 / 0.5);
+  --pg-neg: #aab2c4;
+}
+
+/* Light theme: same layout and single blue accent, on light surfaces with text contrast kept
+   at WCAG AA. Set by the theme toggle (data-theme="light" on <html>). */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-ink-950: #f4f6fb;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #f8fafd;
+  --color-ink-800: #eef2f8;
+  --color-ink-700: #e2e7f0;
+  --color-ink-600: #cbd3e1;
+
+  --color-fg: #0e1424;
+  --color-muted: #475166;
+  --color-subtle: #5f6a7d;
+  --color-soft: #2e3850;
+  --color-strong: #05070d;
+
+  --color-blue: #2f6feb;
+  --color-danger: #c6373a;
+  --color-success: #1e8a3a;
+  --color-warn: #b4561c;
+
+  --color-tint: #0e1424;
+  --color-chart: #ffffff;
+
+  --color-line: rgb(14 20 36 / 0.09);
+  --color-line-strong: rgb(14 20 36 / 0.16);
+
+  --fg-rgb: 14, 20, 36;
+  --tint-rgb: 14, 20, 36;
+  --page-rgb: 244, 246, 251;
+  --shadow: rgba(15, 23, 42, 0.14);
+  --shadow-strong: rgba(15, 23, 42, 0.22);
+  --card-from: #ffffff;
+  --card-mid: #f8fafd;
+  --card-to: #f3f6fb;
+  --map-from: #ffffff;
+  --map-to: #f5f7fb;
+  --halo: #fafbfd;
+  --glass-from: rgb(255 255 255 / 0.8);
+  --glass-to: rgb(255 255 255 / 0.66);
+  --pg-neg: #7d879b;
+}
+
+/* Brief colour cross-fade while switching themes. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease,
+      fill 0.35s ease,
+      stroke 0.35s ease !important;
+  }
 }
 
 /* ───────────────────────── Base ───────────────────────── */
@@ -104,17 +174,16 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
-    font-feature-settings: "ss01", "cv11";
     overflow-x: clip;
   }
 
   ::selection {
     background: rgb(76 141 255 / 0.35);
-    color: #fff;
+    color: var(--color-strong);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cyan);
+    outline: 2px solid var(--color-blue);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -150,70 +219,15 @@
 }
 
 @utility glass {
-  background: linear-gradient(180deg, rgb(21 27 43 / 0.62), rgb(16 21 34 / 0.5));
+  background: linear-gradient(180deg, var(--glass-from), var(--glass-to));
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--color-line);
 }
 
-@utility text-gradient {
-  background-image: linear-gradient(100deg, #7fb0ff 0%, var(--color-violet) 45%, var(--color-cyan) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@utility text-gradient-soft {
-  background-image: linear-gradient(180deg, #ffffff 0%, #b9c2d6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 @utility hairline {
   background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
   height: 1px;
-}
-
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-@utility bg-dots {
-  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/* Animated conic border. Put on a positioned element; the border is drawn by ::before. */
-@utility border-glow {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: conic-gradient(
-      from var(--angle),
-      transparent 0%,
-      rgb(76 141 255 / 0.9) 12%,
-      rgb(155 123 255 / 0.9) 24%,
-      transparent 38%,
-      transparent 62%,
-      rgb(61 217 235 / 0.7) 80%,
-      transparent 92%
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation: rotate-angle 6s linear infinite;
-    pointer-events: none;
-    z-index: -1;
-  }
 }
 
 @utility mask-fade-x {
@@ -222,10 +236,6 @@
 
 @utility mask-fade-b {
   mask-image: linear-gradient(180deg, #000 60%, transparent);
-}
-
-@utility mask-radial {
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%);
 }
 
 @utility flow-dash {
@@ -241,17 +251,6 @@
 }
 
 /* ───────────────────────── Global layers ───────────────────────── */
-
-/* Film grain: one static SVG noise texture, painted once. */
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 /* Loader: shown by default (no flash of content), skipped on repeat visits, and
    hidden by CSS alone after 4.5s in case JavaScript never runs. */

@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 type IconProps = { className?: string; size?: number };
 
 export function GithubIcon({ className, size = 18 }: IconProps) {
@@ -14,38 +12,6 @@ export function LinkedinIcon({ className, size = 18 }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden className={className}>
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  );
-}
-
-/** The SB monogram used in the nav, loader, footer and favicon. */
-export function Monogram({ className, size = 36 }: IconProps) {
-  const gid = `mono-${useId().replace(/:/g, "")}`;
-  return (
-    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden className={className}>
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4C8DFF" />
-          <stop offset="0.55" stopColor="#9B7BFF" />
-          <stop offset="1" stopColor="#3DD9EB" />
-        </linearGradient>
-      </defs>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11" fill="#0E1320" stroke={`url(#${gid})`} strokeWidth="1.5" />
-      <circle cx="11" cy="11" r="1.6" fill="#3DD9EB" />
-      <circle cx="29" cy="29" r="1.6" fill="#9B7BFF" />
-      <path d="M11 11 L20 20 L29 29" stroke={`url(#${gid})`} strokeOpacity="0.35" strokeWidth="1" />
-      <text
-        x="20"
-        y="25.5"
-        textAnchor="middle"
-        fontFamily="var(--font-geist-sans), system-ui, sans-serif"
-        fontWeight="600"
-        fontSize="14"
-        letterSpacing="-0.5"
-        fill="#E8ECF4"
-      >
-        SB
-      </text>
     </svg>
   );
 }

@@ -58,7 +58,7 @@ export function TiltCard({ children, className, max = 5, glow = "76,141,255" }: 
         aria-hidden
         className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover/tilt:opacity-100"
         style={{
-          background: `radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(${glow},0.13), transparent 42%)`,
+          background: `radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(${glow},0.05), transparent 42%)`,
         }}
       />
     </motion.div>

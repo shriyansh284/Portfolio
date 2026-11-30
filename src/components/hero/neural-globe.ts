@@ -8,7 +8,35 @@ import { mulberry32 } from "@/lib/utils";
 /*  Timing uses THREE.Timer (THREE.Clock is deprecated since r183).    */
 /* ------------------------------------------------------------------ */
 
-const PALETTE = ["#4C8DFF", "#9B7BFF", "#3DD9EB", "#7C9CFF"];
+/**
+ * Colours per theme. Dark glows (additive blending on a dark page); light uses deeper blues
+ * with normal blending, because additive light-on-light would vanish against a white page.
+ */
+const THEMES = {
+  dark: {
+    nodes: ["#4C8DFF", "#7FA8FF", "#C9D6F2", "#4C8DFF"],
+    dust: ["#7FA8FF", "#4C8DFF"],
+    pulse: "#DCE6FF",
+    core: "#4C8DFF",
+    lineOpacity: 0.2,
+    coreOpacity: 0.16,
+    base: 0.55,
+    boost: 0.9,
+    blending: THREE.AdditiveBlending,
+  },
+  light: {
+    nodes: ["#2F6FEB", "#3D7BF0", "#7C93BF", "#2F6FEB"],
+    dust: ["#6F8FD0", "#2F6FEB"],
+    pulse: "#1A4FC4",
+    core: "#2F6FEB",
+    lineOpacity: 0.42,
+    coreOpacity: 0.3,
+    base: 0.85,
+    boost: 0.2,
+    blending: THREE.NormalBlending,
+  },
+} as const;
+type GlobeTheme = (typeof THEMES)[keyof typeof THEMES];
 const TRAIL = 5;
 
 const pointVertex = /* glsl */ `
@@ -28,6 +56,8 @@ const pointVertex = /* glsl */ `
 `;
 
 const pointFragment = /* glsl */ `
+  uniform float uBase;
+  uniform float uBoost;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
@@ -35,7 +65,7 @@ const pointFragment = /* glsl */ `
     if (d > 0.5) discard;
     float core = smoothstep(0.5, 0.0, d);
     float glow = pow(core, 2.4);
-    gl_FragColor = vec4(vColor * (0.55 + glow * 0.9), glow * vAlpha);
+    gl_FragColor = vec4(vColor * (uBase + glow * uBoost), glow * vAlpha);
   }
 `;
 
@@ -50,6 +80,7 @@ export interface GlobeOptions {
   quality: "high" | "low";
   /** false → render one static frame (reduced motion) */
   animate: boolean;
+  theme: "dark" | "light";
   onReady?: () => void;
 }
 
@@ -65,18 +96,18 @@ function srgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-function pointMaterial(pixelRatio: number) {
+function pointMaterial(pixelRatio: number, t: GlobeTheme) {
   return new THREE.ShaderMaterial({
     vertexShader: pointVertex,
     fragmentShader: pointFragment,
-    uniforms: { uPixelRatio: { value: pixelRatio } },
+    uniforms: { uPixelRatio: { value: pixelRatio }, uBase: { value: t.base }, uBoost: { value: t.boost } },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: t.blending,
   });
 }
 
-function buildGraph(nodeCount: number, pulseCount: number, dustCount: number) {
+function buildGraph(nodeCount: number, pulseCount: number, dustCount: number, pal: GlobeTheme) {
   const rand = mulberry32(20260101);
   const pos = new Float32Array(nodeCount * 3);
   const golden = Math.PI * (3 - Math.sqrt(5));
@@ -136,7 +167,7 @@ function buildGraph(nodeCount: number, pulseCount: number, dustCount: number) {
   const nodeBaseSize = new Float32Array(nodeCount);
   const lineColorOf: THREE.Color[] = [];
   for (let i = 0; i < nodeCount; i++) {
-    const hex = PALETTE[Math.floor(rand() * (rand() > 0.82 ? 4 : 2))];
+    const hex = pal.nodes[Math.floor(rand() * (rand() > 0.82 ? 4 : 2))];
     nodeColor.set(srgb(hex), i * 3);
     lineColorOf.push(new THREE.Color(hex));
     nodeBaseSize[i] = 3.2 + rand() * 3.2;
@@ -162,7 +193,7 @@ function buildGraph(nodeCount: number, pulseCount: number, dustCount: number) {
     const s = Math.sqrt(1 - u * u);
     dust.set([s * Math.cos(t) * rr, u * rr * 0.7, s * Math.sin(t) * rr], i * 3);
     dustSize[i] = 0.8 + rand() * 1.8;
-    dustColor.set(srgb(rand() > 0.5 ? "#7C9CFF" : "#9B7BFF"), i * 3);
+    dustColor.set(srgb(rand() > 0.5 ? pal.dust[0] : pal.dust[1]), i * 3);
     dustAlpha[i] = 0.25 + rand() * 0.45;
   }
 
@@ -198,7 +229,8 @@ export function createNeuralGlobe(container: HTMLElement, opts: GlobeOptions): G
   camera.position.set(0, 0, 6.6);
 
   /* geometry */
-  const g = buildGraph(NODE_COUNT, PULSE_COUNT, DUST_COUNT);
+  const t = THEMES[opts.theme];
+  const g = buildGraph(NODE_COUNT, PULSE_COUNT, DUST_COUNT, t);
 
   const nodeGeo = new THREE.BufferGeometry();
   nodeGeo.setAttribute("position", new THREE.BufferAttribute(g.pos, 3));
@@ -214,8 +246,8 @@ export function createNeuralGlobe(container: HTMLElement, opts: GlobeOptions): G
   const lineMat = new THREE.LineBasicMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: 0.2,
-    blending: THREE.AdditiveBlending,
+    opacity: t.lineOpacity,
+    blending: t.blending,
     depthWrite: false,
   });
 
@@ -227,13 +259,13 @@ export function createNeuralGlobe(container: HTMLElement, opts: GlobeOptions): G
   const pSize = new Float32Array(pulseN);
   const pAlpha = new Float32Array(pulseN);
   const pColor = new Float32Array(pulseN * 3);
-  const cyan = srgb("#7FEFFF");
+  const pale = srgb(t.pulse);
   for (let i = 0; i < PULSE_COUNT; i++) {
     for (let k = 0; k < TRAIL; k++) {
       const idx = i * TRAIL + k;
       pSize[idx] = 7.5 * (1 - k / TRAIL) + 1.2;
       pAlpha[idx] = 1 - k / TRAIL;
-      pColor.set(cyan, idx * 3);
+      pColor.set(pale, idx * 3);
     }
   }
   pulseGeo.setAttribute("aSize", new THREE.BufferAttribute(pSize, 1));
@@ -248,16 +280,16 @@ export function createNeuralGlobe(container: HTMLElement, opts: GlobeOptions): G
 
   const coreGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.05, 1));
   const coreMat = new THREE.LineBasicMaterial({
-    color: new THREE.Color("#9B7BFF"),
+    color: new THREE.Color(t.core),
     transparent: true,
-    opacity: 0.16,
-    blending: THREE.AdditiveBlending,
+    opacity: t.coreOpacity,
+    blending: t.blending,
     depthWrite: false,
   });
 
-  const nodeMat = pointMaterial(pixelRatio);
-  const pulseMat = pointMaterial(pixelRatio);
-  const dustMat = pointMaterial(pixelRatio);
+  const nodeMat = pointMaterial(pixelRatio, t);
+  const pulseMat = pointMaterial(pixelRatio, t);
+  const dustMat = pointMaterial(pixelRatio, t);
 
   const group = new THREE.Group();
   group.rotation.x = 0.18;
@@ -382,6 +414,9 @@ export function createNeuralGlobe(container: HTMLElement, opts: GlobeOptions): G
       [nodeGeo, lineGeo, pulseGeo, dustGeo, coreGeo].forEach((x) => x.dispose());
       [nodeMat, pulseMat, dustMat, lineMat, coreMat].forEach((x) => x.dispose());
       renderer.dispose();
+      // Release the GPU context now instead of at garbage collection: browsers cap live WebGL
+      // contexts, and the globe is rebuilt each time the theme changes.
+      renderer.getContext().getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     },
   };

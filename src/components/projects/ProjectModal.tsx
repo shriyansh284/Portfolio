@@ -90,13 +90,13 @@ export function ProjectModal({ children }: { children: React.ReactNode }) {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 50, opacity: 0, scale: 0.985 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-0 bottom-0 top-3 mx-auto max-w-6xl overflow-hidden rounded-t-[28px] border border-line bg-ink-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)] outline-none sm:inset-x-4 sm:bottom-5 sm:top-5 sm:rounded-[28px]"
+            className="absolute inset-x-0 bottom-0 top-3 mx-auto max-w-6xl overflow-hidden rounded-t-[28px] border border-line bg-ink-900 shadow-[0_40px_120px_-30px_var(--shadow-strong)] outline-none sm:inset-x-4 sm:bottom-5 sm:top-5 sm:rounded-[28px]"
           >
             <button
               type="button"
               onClick={close}
               aria-label="Close case study"
-              className="absolute right-4 top-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-ink-950/80 text-fg backdrop-blur-md transition-colors hover:bg-white/10"
+              className="absolute right-4 top-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-ink-950/80 text-fg backdrop-blur-md transition-colors hover:bg-tint/10"
             >
               <X size={18} aria-hidden />
             </button>

@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import { Reveal, SplitReveal } from "./Reveal";
 
 interface SectionHeadingProps {
-  index: string;
   eyebrow: string;
   title: string;
   description?: string;
@@ -12,7 +11,6 @@ interface SectionHeadingProps {
 }
 
 export function SectionHeading({
-  index,
   eyebrow,
   title,
   description,
@@ -24,20 +22,11 @@ export function SectionHeading({
   return (
     <div className={cn("max-w-3xl", centered && "mx-auto text-center", className)}>
       <Reveal>
-        <p
-          className={cn(
-            "flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-muted",
-            centered && "justify-center",
-          )}
-        >
-          <span className="text-cyan">{index}</span>
-          <span aria-hidden className="h-px w-8 bg-line-strong" />
-          {eyebrow}
-        </p>
+        <p className="font-mono text-xs text-muted">{eyebrow}</p>
       </Reveal>
       <h2
         id={id}
-        className="mt-5 text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.04] tracking-[-0.035em] text-balance text-fg"
+        className="mt-5 text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.04] tracking-[-0.025em] text-balance text-fg"
       >
         <SplitReveal text={title} />
       </h2>

@@ -44,10 +44,10 @@ export function CaseToc({ items }: { items: { id: string; label: string }[] }) {
               onClick={() => go(it.id)}
               className={cn(
                 "-ml-px flex w-full items-center gap-3 border-l py-1.5 pl-4 text-left text-[13px] transition-colors",
-                active === it.id ? "border-cyan text-fg" : "border-transparent text-subtle hover:text-muted",
+                active === it.id ? "border-blue text-fg" : "border-transparent text-subtle hover:text-muted",
               )}
             >
-              <span className="font-mono text-[10px]">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-mono text-xs">{String(i + 1).padStart(2, "0")}</span>
               {it.label}
             </button>
           </li>

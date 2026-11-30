@@ -1,7 +1,7 @@
 import { profile } from "./profile";
 
 export type ProjectCategory = "genai" | "ai-ml" | "analytics" | "automation";
-export type Accent = "blue" | "violet" | "cyan";
+export type Accent = "blue";
 export type Glyph =
   | "agent-graph"
   | "forecast"
@@ -71,7 +71,7 @@ export const projects: Project[] = [
     categories: ["genai", "automation"],
     kind: "personal",
     featured: true,
-    accent: "cyan",
+    accent: "blue",
     glyph: "agent-graph",
     overview:
       "An autonomous AI copilot for cold chain logistics. Instead of analysts reading static dashboards, a LangGraph agent runs multi-step reasoning over real-time supply chain telemetry, company compliance documents and external environmental data, then answers in plain language.",
@@ -214,7 +214,7 @@ export const projects: Project[] = [
     kind: "client",
     org: BLU,
     featured: true,
-    accent: "violet",
+    accent: "blue",
     glyph: "multimodal",
     overview:
       "Multimodal models that predict house rent by combining three kinds of signal: property images, listing descriptions and structured tabular features.",
@@ -309,7 +309,7 @@ export const projects: Project[] = [
     categories: ["automation", "genai"],
     kind: "client",
     org: BLU,
-    accent: "violet",
+    accent: "blue",
     glyph: "voice",
     overview:
       "AI voice agents that handle inbound and outbound calls automatically, built on conversational AI workflows.",
@@ -317,7 +317,7 @@ export const projects: Project[] = [
     solution:
       "Voice agents that run conversational AI workflows to automate calls in both directions.",
     contribution: `Engineered the voice agents as an AI/ML Engineer at ${BLU}.`,
-    stack: ["Conversational AI", "Voice AI", "Workflow automation"],
+    stack: ["Conversational AI", "Voice AI", "Sarvam AI", "OpenAI Whisper", "ElevenLabs", "MCP servers", "Workflow automation"],
     architecture: {
       caption: "Simplified voice-agent loop",
       stages: [
@@ -352,7 +352,7 @@ export const projects: Project[] = [
     categories: ["analytics", "ai-ml"],
     kind: "personal",
     featured: true,
-    accent: "violet",
+    accent: "blue",
     glyph: "churn",
     overview:
       "An end-to-end churn project spanning data engineering in SQL Server, monitoring in Power BI and prediction in Python. The model's output is surfaced back in the dashboard so high-risk segments can be targeted.",
@@ -466,7 +466,7 @@ export const projects: Project[] = [
     kind: "client",
     org: BLU,
     client: "Sanatan Swayamvar",
-    accent: "cyan",
+    accent: "blue",
     glyph: "languages",
     overview:
       "AI voice registration and situational assessment workflows for Sanatan Swayamvar, working across three languages: Hindi, English and Hinglish.",
@@ -475,7 +475,7 @@ export const projects: Project[] = [
     solution:
       "A pipeline of speech-to-text, NLP information extraction and explainable assessment that turns spoken answers into structured registration data and transparent assessments.",
     contribution: `Developed the voice registration and assessment workflows as an AI/ML Engineer at ${BLU}.`,
-    stack: ["Speech-to-text", "NLP", "Information extraction", "Explainable AI"],
+    stack: ["Speech-to-text", "Sarvam AI", "OpenAI Whisper", "ElevenLabs", "NLP", "Information extraction", "Explainable AI"],
     architecture: {
       caption: "Simplified pipeline",
       stages: [
@@ -564,7 +564,7 @@ export const projects: Project[] = [
     categories: ["automation", "analytics"],
     kind: "client",
     org: BLU,
-    accent: "cyan",
+    accent: "blue",
     glyph: "pipeline",
     overview:
       "Automated Python and SQL pipelines that ingest, validate and reconcile data, with quality controls built in, feeding the reporting that business decisions rely on.",

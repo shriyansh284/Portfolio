@@ -85,7 +85,7 @@ interface SplitRevealProps {
 export function SplitReveal({
   text,
   className,
-  accentClassName = "font-serif italic font-normal text-gradient",
+  accentClassName = "text-blue",
   delay = 0,
   stagger = 0.06,
   play,

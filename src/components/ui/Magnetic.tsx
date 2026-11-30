@@ -48,21 +48,24 @@ export function Magnetic({
   );
 }
 
-type Variant = "primary" | "ghost" | "subtle";
+export type Variant = "primary" | "ghost" | "subtle";
 
 const base =
   "group/btn relative inline-flex h-12 items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 text-sm font-medium tracking-[-0.01em] transition-[box-shadow,background-color,border-color,color] duration-300 focus-visible:outline-offset-4";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-[linear-gradient(110deg,#3d7bff,#7c5cff_55%,#3dd9eb)] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.12)_inset,0_10px_40px_-12px_rgba(76,141,255,0.7)] hover:shadow-[0_0_0_1px_rgba(255,255,255,0.2)_inset,0_14px_50px_-10px_rgba(124,92,255,0.85)]",
+    "bg-[#2F6FEB] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-[#3B7BFF]",
   ghost:
-    "border border-line-strong bg-white/[0.03] text-fg backdrop-blur-md hover:border-white/25 hover:bg-white/[0.07]",
+    "border border-line-strong bg-tint/[0.03] text-fg backdrop-blur-md hover:border-tint/25 hover:bg-tint/[0.07]",
   subtle: "text-muted hover:text-fg",
 };
 
+/** Classes for a pill button in the given style (shared by links and buttons). */
+export const buttonClass = (variant: Variant, className?: string) => cn(base, variants[variant], className);
+
 /** Label that rolls up on hover. */
-function RollLabel({ children }: { children: React.ReactNode }) {
+export function RollLabel({ children }: { children: React.ReactNode }) {
   return (
     <span className="relative block overflow-hidden">
       <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/btn:-translate-y-full">
@@ -103,15 +106,9 @@ export function ButtonLink({
   onClick,
   ...rest
 }: ButtonLinkProps) {
-  const classes = cn(base, variants[variant], className);
+  const classes = buttonClass(variant, className);
   const inner = (
     <>
-      {variant === "primary" ? (
-        <span
-          aria-hidden
-          className="absolute inset-0 -translate-x-full bg-[linear-gradient(100deg,transparent,rgba(255,255,255,0.28),transparent)] transition-transform duration-700 group-hover/btn:translate-x-full"
-        />
-      ) : null}
       <RollLabel>{children}</RollLabel>
       {icon ? <span className="relative transition-transform duration-300 group-hover/btn:translate-x-0.5">{icon}</span> : null}
     </>

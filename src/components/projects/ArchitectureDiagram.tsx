@@ -33,7 +33,6 @@ export function ArchitectureDiagram({ stages, accent, caption }: { stages: ArchS
   return (
     <figure>
       <div className="relative overflow-hidden rounded-3xl border border-line bg-ink-950/70 p-4 sm:p-6">
-        <div aria-hidden className="absolute inset-0 bg-grid opacity-30 mask-radial" />
         <ol className="relative flex flex-col lg:flex-row lg:items-stretch" aria-label="Architecture stages">
           {stages.map((s, i) => (
             <Fragment key={s.label}>
@@ -44,14 +43,14 @@ export function ArchitectureDiagram({ stages, accent, caption }: { stages: ArchS
                 transition={{ duration: 0.6, delay: i * 0.09, ease: [0.16, 1, 0.3, 1] }}
                 className="relative min-w-0 flex-1 rounded-2xl border border-line bg-ink-900/90 p-3.5"
               >
-                <div className="font-mono text-[10px] uppercase tracking-[0.16em]" style={{ color }}>
+                <div className="font-mono text-xs " style={{ color }}>
                   {String(i + 1).padStart(2, "0")} · {s.label}
                 </div>
                 <ul className="mt-3 space-y-1.5">
                   {s.nodes.map((n) => (
                     <li
                       key={n}
-                      className="rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 text-[12.5px] leading-snug text-fg/85"
+                      className="rounded-lg border border-line bg-tint/[0.03] px-2.5 py-1.5 text-[12.5px] leading-snug text-fg/85"
                     >
                       {n}
                     </li>
@@ -64,7 +63,7 @@ export function ArchitectureDiagram({ stages, accent, caption }: { stages: ArchS
         </ol>
       </div>
       {caption ? (
-        <figcaption className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-subtle">{caption}</figcaption>
+        <figcaption className="mt-3 font-mono text-xs text-subtle">{caption}</figcaption>
       ) : null}
     </figure>
   );

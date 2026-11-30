@@ -27,13 +27,11 @@ export function Projects() {
   return (
     <section id="projects" aria-labelledby="projects-title" className="relative py-28 sm:py-36">
       <div aria-hidden className="absolute inset-x-0 top-0 hairline" />
-      <div aria-hidden className="pointer-events-none absolute right-[-10%] top-40 h-[600px] w-[600px] rounded-full bg-violet/10 blur-[160px]" />
       <div className="container-x">
         <SectionHeading
           id="projects-title"
-          index="04"
-          eyebrow="Selected work"
-          title="Systems I've *shipped.*"
+          eyebrow="Projects"
+          title="Selected work"
           description="Production client work at Blu Parrot Ventures alongside my own end-to-end builds. Each card opens a case study: the problem, the architecture, how data moves, and what changed."
         />
 
@@ -64,7 +62,7 @@ export function Projects() {
                     />
                   ) : null}
                   {c.label}
-                  <span className={cn("font-mono text-[10px]", on ? "text-ink-950/60" : "text-subtle")}>{count(c.id)}</span>
+                  <span className={cn("font-mono text-xs", on ? "text-ink-950/60" : "text-subtle")}>{count(c.id)}</span>
                 </button>
               );
             })}

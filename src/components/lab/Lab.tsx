@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 
-const Skeleton = () => <div className="h-[520px] animate-pulse rounded-2xl border border-line bg-white/[0.02]" />;
+const Skeleton = () => <div className="h-[520px] animate-pulse rounded-2xl border border-line bg-tint/[0.02]" />;
 const NeuralPlayground = dynamic(() => import("./NeuralPlayground").then((m) => m.NeuralPlayground), { ssr: false, loading: Skeleton });
 const RagTrace = dynamic(() => import("./RagTrace").then((m) => m.RagTrace), { ssr: false, loading: Skeleton });
 const MultimodalFusion = dynamic(() => import("./MultimodalFusion").then((m) => m.MultimodalFusion), { ssr: false, loading: Skeleton });
@@ -41,9 +41,9 @@ const tabs = [
 ] as const;
 
 const badgeStyle: Record<string, string> = {
-  live: "border-mint/40 bg-mint/10 text-mint",
-  simulation: "border-violet/40 bg-violet/10 text-violet",
-  illustrative: "border-blue/40 bg-blue/10 text-blue",
+  live: "border-line-strong text-muted",
+  simulation: "border-line-strong text-muted",
+  illustrative: "border-line-strong text-muted",
 };
 
 export function Lab() {
@@ -53,14 +53,12 @@ export function Lab() {
   return (
     <section id="lab" aria-labelledby="lab-title" className="relative py-28 sm:py-36">
       <div aria-hidden className="absolute inset-x-0 top-0 hairline" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-[0.18] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,#000,transparent_75%)]" />
       <div className="container-x relative">
         <SectionHeading
           id="lab-title"
-          index="05"
           eyebrow="AI Lab"
-          title="Inside My *AI Lab.*"
-          description="Interactive experiments that show how I think about intelligent systems. Each one is labeled honestly: live computation, scripted simulation or illustrative diagram."
+          title="Inside my AI lab"
+          description="Three small demos that run in your browser. Each is labeled as a live computation, a scripted simulation or an illustrative diagram."
         />
 
         <Reveal delay={0.1}>
@@ -82,13 +80,13 @@ export function Lab() {
                       on ? "text-fg" : "text-muted hover:text-fg",
                     )}
                   >
-                    <t.Icon size={16} aria-hidden className={on ? "text-cyan" : undefined} />
+                    <t.Icon size={16} aria-hidden className={on ? "text-blue" : undefined} />
                     {t.label}
-                    <span className={cn("rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em]", badgeStyle[t.badge])}>
+                    <span className={cn("rounded-full border px-2 py-0.5 font-mono text-xs ", badgeStyle[t.badge])}>
                       {t.badge}
                     </span>
                     {on ? (
-                      <motion.span layoutId="lab-tab" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-blue via-violet to-cyan" />
+                      <motion.span layoutId="lab-tab" className="absolute inset-x-0 bottom-0 h-px bg-blue" />
                     ) : null}
                   </button>
                 );
