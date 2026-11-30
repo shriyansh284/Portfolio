@@ -3,12 +3,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CircleDot } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { projects } from "@/content/projects";
 import { categoryById, skillCategories, skills, type Skill, type SkillCategoryId } from "@/content/skills";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { useMediaQuery, useReducedMotionPref, useScrollingRef } from "@/lib/hooks";
+import { useMediaQuery, useScrollingRef } from "@/lib/hooks";
 import { cn, round2 } from "@/lib/utils";
 
 const SHORT: Record<string, string> = {
@@ -46,10 +46,29 @@ interface Placed {
   angle: number;
 }
 
-type Box = readonly [number, number, number, number];
-const FULL: Box = [0, 0, W, H];
+/** Phones: one large label, pushed outward from its domain (away from the domain name), kept inside the map. */
+function phoneLabelOf(p: Placed) {
+  const cos = Math.cos(p.angle);
+  const sin = Math.sin(p.angle);
+  const w = shortName(p.skill.name).length * 32 * 0.56;
+  const anchor: "start" | "middle" | "end" = cos > 0.3 ? "start" : cos < -0.3 ? "end" : "middle";
+  let lx = p.x + cos * 26;
+  const left = anchor === "start" ? lx : anchor === "end" ? lx - w : lx - w / 2;
+  lx += Math.max(0, 12 - left) - Math.max(0, left + w - (W - 12));
+  const ly = Math.min(Math.max(p.y + sin * 30 + 11, 34), H - 12);
+  return { anchor, lx: round2(lx), ly: round2(ly) };
+}
 
-/** Where a skill's label sits. Shared by the drawing and the phone zoom frame. */
+/** Phones: a domain's name sits between its cluster and the centre of the map, clear of its dots. */
+function phoneHubLabel(h: { x: number; y: number; r: number }) {
+  const dx = C.x - h.x;
+  const dy = C.y - h.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const off = h.r + 34;
+  return { x: round2(h.x + (dx / d) * off), y: round2(h.y + (dy / d) * off + 10) };
+}
+
+/** Where a skill's label sits on tablets and desktops. */
 function labelOf(p: Placed) {
   const cos = Math.cos(p.angle);
   const sin = Math.sin(p.angle);
@@ -63,80 +82,25 @@ function labelOf(p: Placed) {
   return { anchor, lx, ly };
 }
 
-/**
- * A viewBox framing one domain's cluster with its labels, for phones. Every frame has the full
- * map's proportions, so the map keeps the same height whichever domain is shown.
- */
-function clusterBox(hub: { x: number; y: number }, members: Placed[]): Box {
-  let x0 = hub.x - 40;
-  let x1 = hub.x + 40;
-  let y0 = hub.y - 30;
-  let y1 = hub.y + 30;
-  for (const p of members) {
-    const { anchor, lx, ly } = labelOf(p);
-    const w = shortName(p.skill.name).length * 7.6 + 4;
-    const left = anchor === "start" ? lx : anchor === "end" ? lx - w : lx - w / 2;
-    x0 = Math.min(x0, p.x - 14, left);
-    x1 = Math.max(x1, p.x + 14, left + w);
-    y0 = Math.min(y0, p.y - 14, ly - 14);
-    y1 = Math.max(y1, p.y + 14, ly + 6);
-  }
-  const pad = 18;
-  let w = x1 - x0 + pad * 2;
-  let h = y1 - y0 + pad * 2;
-  if (w / h < W / H) w = h * (W / H);
-  else h = w / (W / H);
-  const cx = (x0 + x1) / 2;
-  const cy = (y0 + y1) / 2;
-  return [Math.round(cx - w / 2), Math.round(cy - h / 2), Math.round(w), Math.round(h)];
-}
-
-/** Eases the viewBox toward `target` (instant with reduced motion). */
-function useTweenedBox(target: Box, reduced: boolean): Box {
-  const [box, setBox] = useState<Box>(target);
-  const shown = useRef<Box>(target);
-  const key = target.join(",");
-  useEffect(() => {
-    const to = key.split(",").map(Number);
-    const from = shown.current;
-    const t0 = performance.now();
-    const dur = reduced ? 0 : 550;
-    let raf = 0;
-    const step = (now: number) => {
-      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
-      const e = 1 - Math.pow(1 - k, 3);
-      const next = [0, 1, 2, 3].map((i) => from[i] + (to[i] - from[i]) * e) as unknown as Box;
-      shown.current = next;
-      setBox(next);
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [key, reduced]);
-  return box;
-}
-
 function useLayout() {
   return useMemo(() => {
     const hubs = HUB_ORDER.map((id, i) => {
       const a = (-90 + i * 60) * (Math.PI / 180);
-      return { id, x: round2(C.x + 265 * Math.cos(a)), y: round2(C.y + 215 * Math.sin(a)), angle: a };
+      const n = skills.filter((s) => s.category === id).length;
+      const r = n <= 4 ? 54 : n <= 7 ? 72 : 90;
+      return { id, x: round2(C.x + 265 * Math.cos(a)), y: round2(C.y + 215 * Math.sin(a)), angle: a, r };
     });
     const placed: Placed[] = [];
     hubs.forEach((hub) => {
       const members = skills.filter((s) => s.category === hub.id);
       const n = members.length;
-      const r = n <= 4 ? 54 : n <= 7 ? 72 : 90;
       members.forEach((skill, k) => {
         const angle = hub.angle + (k * 2 * Math.PI) / n;
-        placed.push({ skill, x: round2(hub.x + r * Math.cos(angle)), y: round2(hub.y + r * Math.sin(angle)), angle });
+        placed.push({ skill, x: round2(hub.x + hub.r * Math.cos(angle)), y: round2(hub.y + hub.r * Math.sin(angle)), angle });
       });
     });
     const byName = new Map(placed.map((p) => [p.skill.name, p]));
-    const boxes = Object.fromEntries(
-      hubs.map((h) => [h.id, clusterBox(h, placed.filter((p) => p.skill.category === h.id))]),
-    ) as Record<SkillCategoryId, Box>;
-    return { hubs, placed, byName, boxes };
+    return { hubs, placed, byName };
   }, []);
 }
 
@@ -155,7 +119,7 @@ const evidenceTitle = (slug: string) =>
     : { title: projects.find((p) => p.slug === slug)?.title ?? slug, href: `/projects/${slug}`, internal: true };
 
 export function Skills() {
-  const { hubs, placed, byName, boxes } = useLayout();
+  const { hubs, placed, byName } = useLayout();
   const [cat, setCat] = useState<SkillCategoryId>("genai");
   const [activeName, setActiveName] = useState<string>("RAG");
   const scrolling = useScrollingRef();
@@ -176,10 +140,10 @@ export function Skills() {
   };
 
   const activePos = byName.get(active.name);
-  // Tablets and desktops show the whole map; phones frame the selected domain so labels stay readable.
+  // Phones get the whole map too, drawn for a small screen: domain names and the selected skill
+  // are enlarged, the other skill labels are left to the list in the panel below.
   const wide = useMediaQuery("(min-width: 768px)", true);
-  const reduced = useReducedMotionPref();
-  const box = useTweenedBox(wide ? FULL : boxes[cat], reduced);
+  const k = wide ? 1 : 1.9; // dot and tap-target scale on phones
 
   return (
     <section id="skills" aria-labelledby="skills-title" className="relative py-28 sm:py-36">
@@ -215,7 +179,7 @@ export function Skills() {
           <Reveal className="relative lg:col-span-7" y={20}>
             <div className="relative overflow-hidden rounded-[28px] border border-line bg-[radial-gradient(ellipse_at_center,var(--map-from)_0%,var(--map-to)_70%)]">
               <svg
-                viewBox={box.map((v) => round2(v)).join(" ")}
+                viewBox={`0 0 ${W} ${H}`}
                 className="relative block h-auto w-full"
                 aria-hidden
               >
@@ -289,6 +253,7 @@ export function Skills() {
                 {hubs.map((h) => {
                   const c = categoryById[h.id];
                   const on = h.id === cat;
+                  const hl = wide ? { x: h.x, y: h.y + (h.y < C.y ? -16 : 26) } : phoneHubLabel(h);
                   return (
                     <g
                       key={`h-${h.id}`}
@@ -297,17 +262,17 @@ export function Skills() {
                       style={{ cursor: "pointer" }}
                       data-cursor
                     >
-                      <circle cx={h.x} cy={h.y} r="20" fill="transparent" />
-                      <circle cx={h.x} cy={h.y} r={on ? 9 : 7} stroke={c.color} strokeWidth={on ? 2 : 1.2} style={{ fill: "var(--color-ink-900)", transition: "all .4s" }} />
-                      {on ? <circle cx={h.x} cy={h.y} r="16" fill="none" stroke={c.color} strokeOpacity="0.35" className="origin-center" /> : null}
+                      <circle cx={h.x} cy={h.y} r={20 * k} fill="transparent" />
+                      <circle cx={h.x} cy={h.y} r={(on ? 9 : 7) * k} stroke={c.color} strokeWidth={(on ? 2 : 1.2) * k} style={{ fill: "var(--color-ink-900)", transition: "all .4s" }} />
+                      {on ? <circle cx={h.x} cy={h.y} r={16 * k} fill="none" stroke={c.color} strokeOpacity="0.35" className="origin-center" /> : null}
                       <text
-                        x={h.x}
-                        y={h.y + (h.y < C.y ? -16 : 26)}
+                        x={hl.x}
+                        y={hl.y}
                         textAnchor="middle"
                         className="font-mono "
-                        fontSize="12.5"
+                        fontSize={wide ? 12.5 : 30}
                         letterSpacing="0.3"
-                        style={{ fill: on ? c.color : "var(--color-subtle)", paintOrder: "stroke", stroke: "var(--halo)", strokeWidth: 5, transition: "fill .4s" }}
+                        style={{ fill: on ? c.color : "var(--color-subtle)", paintOrder: "stroke", stroke: "var(--halo)", strokeWidth: wide ? 5 : 9, transition: "fill .4s" }}
                       >
                         {c.short}
                       </text>
@@ -321,8 +286,10 @@ export function Skills() {
                   const isActive = p.skill.name === active.name;
                   const isRelated = related.has(p.skill.name);
                   const inCat = p.skill.category === cat;
-                  const showLabel = inCat || isActive; // related skills stay highlighted; their labels appear on hover (avoids collisions)
-                  const { anchor, lx, ly } = labelOf(p);
+                  // Related skills stay highlighted; their labels appear on hover (avoids collisions).
+                  // On phones only the selected skill is labelled, large enough to read.
+                  const showLabel = wide ? inCat || isActive : isActive;
+                  const { anchor, lx, ly } = wide ? labelOf(p) : phoneLabelOf(p);
                   return (
                     <g
                       key={`n-${p.skill.name}`}
@@ -331,12 +298,12 @@ export function Skills() {
                       style={{ cursor: "pointer" }}
                       data-cursor
                     >
-                      <circle cx={p.x} cy={p.y} r="13" fill="transparent" />
+                      <circle cx={p.x} cy={p.y} r={13 * (wide ? 1 : 2.2)} fill="transparent" />
                       {isActive ? (
                         <circle
                           cx={p.x}
                           cy={p.y}
-                          r="13"
+                          r={13 * k}
                           fill={c.color}
                           opacity="0.2"
                           style={{ transformBox: "fill-box", transformOrigin: "center" }}
@@ -345,9 +312,9 @@ export function Skills() {
                       <circle
                         cx={p.x}
                         cy={p.y}
-                        r={isActive ? 5.5 : p.skill.usedIn.length ? 4 : 3}
+                        r={(isActive ? 5.5 : p.skill.usedIn.length ? 4 : 3) * k}
                         stroke={c.color}
-                        strokeWidth="1.2"
+                        strokeWidth={1.2 * k}
                         opacity={inCat || isRelated || isActive ? 1 : 0.32}
                         style={{ fill: p.skill.usedIn.length ? c.color : "var(--color-ink-900)", transition: "opacity .4s" }}
                       />
@@ -355,9 +322,9 @@ export function Skills() {
                         x={lx}
                         y={ly}
                         textAnchor={anchor}
-                        fontSize="14.5"
+                        fontSize={wide ? 14.5 : 32}
                         opacity={showLabel ? 1 : 0}
-                        style={{ fill: isActive ? "var(--color-strong)" : isRelated && !inCat ? "#4C8DFF" : "var(--color-soft)", paintOrder: "stroke", stroke: "var(--halo)", strokeWidth: 4, transition: "opacity .35s, fill .35s" }}
+                        style={{ fill: isActive ? "var(--color-strong)" : isRelated && !inCat ? "#4C8DFF" : "var(--color-soft)", paintOrder: "stroke", stroke: "var(--halo)", strokeWidth: wide ? 4 : 9, transition: "opacity .35s, fill .35s" }}
                         fontWeight={isActive ? 600 : 400}
                       >
                         {shortName(p.skill.name)}
