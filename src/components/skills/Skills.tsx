@@ -3,12 +3,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CircleDot } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { projects } from "@/content/projects";
 import { categoryById, skillCategories, skills, type Skill, type SkillCategoryId } from "@/content/skills";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { useScrollingRef } from "@/lib/hooks";
+import { useMediaQuery, useReducedMotionPref, useScrollingRef } from "@/lib/hooks";
 import { cn, round2 } from "@/lib/utils";
 
 const SHORT: Record<string, string> = {
@@ -46,6 +46,76 @@ interface Placed {
   angle: number;
 }
 
+type Box = readonly [number, number, number, number];
+const FULL: Box = [0, 0, W, H];
+
+/** Where a skill's label sits. Shared by the drawing and the phone zoom frame. */
+function labelOf(p: Placed) {
+  const cos = Math.cos(p.angle);
+  const sin = Math.sin(p.angle);
+  // Labels lean away from their neighbours so crowded clusters don't collide. Nodes pointing
+  // straight up or down keep a centred label, except near the bottom edge, where the label goes
+  // beside the node to stay clear of the legend.
+  const side = Math.abs(cos) <= 0.12 && sin > 0 && p.y > H - 80;
+  const anchor: "start" | "middle" | "end" = side || cos > 0.12 ? "start" : cos < -0.12 ? "end" : "middle";
+  const lx = round2(side ? p.x + 10 : p.x + (Math.abs(cos) > 0.35 ? cos * 12 : anchor === "middle" ? 0 : Math.sign(cos) * 6));
+  const ly = round2(side ? p.y + 4.5 : p.y + sin * 15 + 4.5);
+  return { anchor, lx, ly };
+}
+
+/**
+ * A viewBox framing one domain's cluster with its labels, for phones. Every frame has the full
+ * map's proportions, so the map keeps the same height whichever domain is shown.
+ */
+function clusterBox(hub: { x: number; y: number }, members: Placed[]): Box {
+  let x0 = hub.x - 40;
+  let x1 = hub.x + 40;
+  let y0 = hub.y - 30;
+  let y1 = hub.y + 30;
+  for (const p of members) {
+    const { anchor, lx, ly } = labelOf(p);
+    const w = shortName(p.skill.name).length * 7.6 + 4;
+    const left = anchor === "start" ? lx : anchor === "end" ? lx - w : lx - w / 2;
+    x0 = Math.min(x0, p.x - 14, left);
+    x1 = Math.max(x1, p.x + 14, left + w);
+    y0 = Math.min(y0, p.y - 14, ly - 14);
+    y1 = Math.max(y1, p.y + 14, ly + 6);
+  }
+  const pad = 18;
+  let w = x1 - x0 + pad * 2;
+  let h = y1 - y0 + pad * 2;
+  if (w / h < W / H) w = h * (W / H);
+  else h = w / (W / H);
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  return [Math.round(cx - w / 2), Math.round(cy - h / 2), Math.round(w), Math.round(h)];
+}
+
+/** Eases the viewBox toward `target` (instant with reduced motion). */
+function useTweenedBox(target: Box, reduced: boolean): Box {
+  const [box, setBox] = useState<Box>(target);
+  const shown = useRef<Box>(target);
+  const key = target.join(",");
+  useEffect(() => {
+    const to = key.split(",").map(Number);
+    const from = shown.current;
+    const t0 = performance.now();
+    const dur = reduced ? 0 : 550;
+    let raf = 0;
+    const step = (now: number) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      const e = 1 - Math.pow(1 - k, 3);
+      const next = [0, 1, 2, 3].map((i) => from[i] + (to[i] - from[i]) * e) as unknown as Box;
+      shown.current = next;
+      setBox(next);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [key, reduced]);
+  return box;
+}
+
 function useLayout() {
   return useMemo(() => {
     const hubs = HUB_ORDER.map((id, i) => {
@@ -63,7 +133,10 @@ function useLayout() {
       });
     });
     const byName = new Map(placed.map((p) => [p.skill.name, p]));
-    return { hubs, placed, byName };
+    const boxes = Object.fromEntries(
+      hubs.map((h) => [h.id, clusterBox(h, placed.filter((p) => p.skill.category === h.id))]),
+    ) as Record<SkillCategoryId, Box>;
+    return { hubs, placed, byName, boxes };
   }, []);
 }
 
@@ -82,7 +155,7 @@ const evidenceTitle = (slug: string) =>
     : { title: projects.find((p) => p.slug === slug)?.title ?? slug, href: `/projects/${slug}`, internal: true };
 
 export function Skills() {
-  const { hubs, placed, byName } = useLayout();
+  const { hubs, placed, byName, boxes } = useLayout();
   const [cat, setCat] = useState<SkillCategoryId>("genai");
   const [activeName, setActiveName] = useState<string>("RAG");
   const scrolling = useScrollingRef();
@@ -103,6 +176,10 @@ export function Skills() {
   };
 
   const activePos = byName.get(active.name);
+  // Tablets and desktops show the whole map; phones frame the selected domain so labels stay readable.
+  const wide = useMediaQuery("(min-width: 768px)", true);
+  const reduced = useReducedMotionPref();
+  const box = useTweenedBox(wide ? FULL : boxes[cat], reduced);
 
   return (
     <section id="skills" aria-labelledby="skills-title" className="relative py-28 sm:py-36">
@@ -135,10 +212,10 @@ export function Skills() {
 
         <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Constellation (pointer enhancement; the panel is the accessible equivalent) */}
-          <Reveal className="relative hidden lg:col-span-7 lg:block" y={20}>
+          <Reveal className="relative lg:col-span-7" y={20}>
             <div className="relative overflow-hidden rounded-[28px] border border-line bg-[radial-gradient(ellipse_at_center,var(--map-from)_0%,var(--map-to)_70%)]">
               <svg
-                viewBox={`0 0 ${W} ${H}`}
+                viewBox={box.map((v) => round2(v)).join(" ")}
                 className="relative block h-auto w-full"
                 aria-hidden
               >
@@ -245,19 +322,7 @@ export function Skills() {
                   const isRelated = related.has(p.skill.name);
                   const inCat = p.skill.category === cat;
                   const showLabel = inCat || isActive; // related skills stay highlighted; their labels appear on hover (avoids collisions)
-                  const cos = Math.cos(p.angle);
-                  const sin = Math.sin(p.angle);
-                  // Labels lean away from their neighbours so crowded clusters don't collide. Nodes
-                  // pointing straight up or down keep a centred label, except near the bottom edge,
-                  // where the label goes beside the node to stay clear of the legend.
-                  const side = Math.abs(cos) <= 0.12 && sin > 0 && p.y > H - 80;
-                  const anchor = side || cos > 0.12 ? "start" : cos < -0.12 ? "end" : "middle";
-                  const lx = round2(
-                    side
-                      ? p.x + 10
-                      : p.x + (Math.abs(cos) > 0.35 ? cos * 12 : anchor === "middle" ? 0 : Math.sign(cos) * 6),
-                  );
-                  const ly = round2(side ? p.y + 4.5 : p.y + sin * 15 + 4.5);
+                  const { anchor, lx, ly } = labelOf(p);
                   return (
                     <g
                       key={`n-${p.skill.name}`}
@@ -302,7 +367,7 @@ export function Skills() {
                 })}
               </svg>
 
-              <div className="absolute bottom-4 left-5 flex items-center gap-4 font-mono text-xs text-subtle">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 pb-4 pt-1 font-mono text-xs text-subtle md:absolute md:bottom-4 md:left-5 md:p-0">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-blue" /> Used in documented work
                 </span>
